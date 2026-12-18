@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="aisTop" x1="8" y1="6" x2="56" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#4f83ff" />
+      <stop offset="100%" stop-color="#3b5bdb" />
+    </linearGradient>
+    <linearGradient id="aisBot" x1="8" y1="30" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4263eb" />
+      <stop offset="60%" stop-color="#5c7cfa" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+  </defs>
+  <path d="M14 8 H50 C56 8 58 15 53 18.5 L22 33 C14 37 8 32 8 23.5 V14 C8 10.6 10.6 8 14 8 Z" fill="url(#aisTop)" />
+  <path d="M50 56 H14 C8 56 6 49 11 45.5 L42 31 C50 27 56 32 56 40.5 V50 C56 53.4 53.4 56 50 56 Z" fill="url(#aisBot)" />
+</svg>
