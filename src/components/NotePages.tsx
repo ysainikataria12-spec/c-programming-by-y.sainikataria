@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { GutterStitches } from './PageCommon';
+import { GutterStitches, YsMeditationButton } from './PageCommon';
 import { ConceptDiagram } from './ConceptDiagrams';
 import {
   CHAPTERS,
@@ -7,34 +7,36 @@ import {
   getChapterForPage,
 } from '../data/notesCatalog';
 import { getRetypedPage } from '../data/retypedNotes';
-import { soundEngine } from '../utils/soundEngine';
+import { soundEngine, type MeditationMode } from '../utils/soundEngine';
 
 interface NotePageProps {
-  pageNum: number; // 1..TOTAL_PDF_PAGES
+  pageNum: number;
   side: 'left' | 'right';
   isActiveSpread: boolean;
   isFlapOpen?: boolean;
   onToggleFlap?: () => void;
+  meditationMode: MeditationMode;
+  isAudioPlaying?: boolean;
+  onToggleMeditation: () => void;
 }
 
-/**
- * Spacious, richly illustrated retyped C Programming page:
- * - Distinct per-page pastel stationery paper color
- * - Crisp SVG Concept Diagrams, Detailed Definitions, Real-Life Examples, Program Explanations & Key Points
- * - Bonus die-cut vinyl stickers in open bottom space when room is available
- * - Clicking any sticker or folded Key Notes NEVER turns to another page!
- */
+const STICKY_COLORS = ['#fff5a8', '#d7f9e9', '#ffdce8', '#dff0ff'];
+
 export const NotePage: React.FC<NotePageProps> = React.memo(({
   pageNum,
   side,
   isActiveSpread,
   isFlapOpen = false,
   onToggleFlap,
+  meditationMode,
+  isAudioPlaying = false,
+  onToggleMeditation,
 }) => {
   const chapter = getChapterForPage(pageNum);
   const pageData = getRetypedPage(pageNum);
   const [stickerOpen, setStickerOpen] = useState(false);
   const [fillerPop, setFillerPop] = useState(false);
+  const [stickyPop, setStickyPop] = useState(false);
 
   useEffect(() => {
     if (!isActiveSpread && stickerOpen) {
@@ -59,28 +61,56 @@ export const NotePage: React.FC<NotePageProps> = React.memo(({
     window.setTimeout(() => setFillerPop(false), 320);
   };
 
+  const handleStickyTap = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    soundEngine.unlock();
+    soundEngine.playPaperCrease(true);
+    setStickyPop((prev) => !prev);
+  };
+
   const handleFlapClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
     if (onToggleFlap) onToggleFlap();
   };
 
+  const leftStickerLabels = [
+    { main: 'KEY RULE', sub: 'QUICK TIP' },
+    { main: 'EXAM GOLD', sub: 'MUST KNOW' },
+    { main: 'DRY RUN', sub: 'TRACE IT' },
+    { main: 'C LOGIC', sub: 'CONCEPT' },
+  ];
+  const leftSticker = leftStickerLabels[pageNum % leftStickerLabels.length];
+  const stickerBadgeMain = side === 'right' ? chapter.stickerText : leftSticker.main;
+  const stickerBadgeSub = side === 'right' ? chapter.stickerSub : leftSticker.sub;
   const stickerTipText =
-    pageData.realLife ||
-    chapter.keyNotes[0]?.text ||
-    `Quick study anchor for ${chapter.label}.`;
+    side === 'left'
+      ? pageData.pageKeyPoint ||
+        pageData.realLife ||
+        chapter.keyNotes[pageNum % chapter.keyNotes.length]?.text ||
+        `Quick study anchor for ${pageData.title}.`
+      : pageData.realLife ||
+        chapter.keyNotes[0]?.text ||
+        `Quick study anchor for ${chapter.label}.`;
+
+  // Show a tactile responsive Sticky Note + extra stickers on open/light pages so no page feels blank!
+  const isSparsePage = pageData.sections.length <= 2 && !pageData.diagram;
+  const stickyBg = STICKY_COLORS[pageNum % STICKY_COLORS.length];
+  const stickyText =
+    pageData.pageKeyPoint ||
+    chapter.keyNotes[pageNum % chapter.keyNotes.length]?.text ||
+    'Dry-run every loop & pointer on paper before coding!';
 
   return (
     <div
-      className={`passport-page page-${side} note-page-shell retyped-page ${
-        side === 'right' ? 'allow-overhang' : ''
-      }`}
+      className={`passport-page page-${side} note-page-shell retyped-page allow-overhang`}
       style={{ backgroundColor: pageData.paperBg }}
     >
-      <GutterStitches side={side} lightThread={false} />
+      <GutterStitches side={side} />
 
       <div className="retyped-page-inner">
-        {/* Top Colored Metadata Strip */}
+        {/* Top Colored Metadata Strip + Interactive Colourful YS Meditation Button on EVERY page */}
         <div className="note-page-topbar">
           <span
             className="note-page-pill"
@@ -88,7 +118,12 @@ export const NotePage: React.FC<NotePageProps> = React.memo(({
           >
             P.{String(pageNum).padStart(2, '0')} / {TOTAL_PDF_PAGES}
           </span>
-          <span className="note-chapter-title">{chapter.label}</span>
+          <span className="note-chapter-title">{chapter.shortLabel}</span>
+          <YsMeditationButton
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={onToggleMeditation}
+          />
         </div>
 
         {/* Page Title & Subtitle */}
@@ -99,7 +134,7 @@ export const NotePage: React.FC<NotePageProps> = React.memo(({
           {pageData.subtitle && <div className="rt-subtitle">{pageData.subtitle}</div>}
         </div>
 
-        {/* Retyped Structured Content + Visual Diagram + Real-Life Example + Program Explanation */}
+        {/* Scrollable Retyped Content (1-finger touch scroll & mouse wheel!) */}
         <div className="rt-body">
           {pageData.diagram && (
             <div className="rt-diagram-box" style={{ borderColor: `${pageData.accent}33` }}>
@@ -162,7 +197,6 @@ export const NotePage: React.FC<NotePageProps> = React.memo(({
             </div>
           ))}
 
-          {/* Plain-English Program Explanation Box */}
           {pageData.programExplain && (
             <div className="rt-explain-box">
               <div className="rt-mini-kicker" style={{ color: pageData.accent }}>
@@ -172,7 +206,6 @@ export const NotePage: React.FC<NotePageProps> = React.memo(({
             </div>
           )}
 
-          {/* Real-Life Example Card */}
           {pageData.realLife && (
             <div className="rt-reallife-box">
               <div className="rt-mini-kicker">💡 REAL-LIFE EXAMPLE</div>
@@ -180,60 +213,76 @@ export const NotePage: React.FC<NotePageProps> = React.memo(({
             </div>
           )}
 
-          {/* Simple-to-Learn Key Point Strip */}
-          {pageData.pageKeyPoint && (
+          {pageData.pageKeyPoint && !isSparsePage && (
             <div className="rt-keypoint-strip" style={{ borderColor: pageData.accent }}>
               <strong style={{ color: pageData.accent }}>★ KEY POINT: </strong>
               {pageData.pageKeyPoint}
             </div>
           )}
 
-          {/* Bonus Die-Cut Study Sticker When Page Has Open Bottom Space (Never flips page!) */}
-          {pageData.fillerSticker && (
-            <div className="rt-filler-sticker-row">
-              <button
-                type="button"
-                className={`rt-filler-sticker ${fillerPop ? 'is-popped' : ''}`}
-                style={{ backgroundColor: pageData.fillerSticker.bg }}
-                data-interactive="true"
-                onClick={handleFillerTap}
-                title="Study Sticker — click to pop (never flips page)"
-              >
-                <span className="rfs-kicker">{pageData.fillerSticker.kicker}</span>
-                <span className="rfs-main">{pageData.fillerSticker.main}</span>
-                <span className="rfs-sub">{pageData.fillerSticker.sub}</span>
-              </button>
+          {/* Tactile Responsive Sticky Note + Extra Die-Cut Stickers in Open Bottom Space */}
+          {(isSparsePage || pageData.fillerSticker) && (
+            <div className="rt-open-space-tray">
+              {isSparsePage && (
+                <button
+                  type="button"
+                  className={`rt-sticky-note ${stickyPop ? 'is-lifted' : ''}`}
+                  style={{ backgroundColor: stickyBg }}
+                  data-interactive="true"
+                  onClick={handleStickyTap}
+                  title="Sticky Note — tap to lift (never flips page)"
+                >
+                  <span className="rsn-pin" style={{ background: pageData.accent }} />
+                  <span className="rsn-label">STICKY NOTE</span>
+                  <span className="rsn-text">{stickyText}</span>
+                </button>
+              )}
+
+              {pageData.fillerSticker && (
+                <button
+                  type="button"
+                  className={`rt-filler-sticker ${fillerPop ? 'is-popped' : ''}`}
+                  style={{ backgroundColor: pageData.fillerSticker.bg }}
+                  data-interactive="true"
+                  onClick={handleFillerTap}
+                  title="Study Sticker — click to pop (never flips page)"
+                >
+                  <span className="rfs-kicker">{pageData.fillerSticker.kicker}</span>
+                  <span className="rfs-main">{pageData.fillerSticker.main}</span>
+                  <span className="rfs-sub">{pageData.fillerSticker.sub}</span>
+                </button>
+              )}
             </div>
           )}
         </div>
       </div>
 
-      {/* Outer-Edge Die-Cut Study Sticker Tab (Opens quick-tip ONLY — NEVER flips page!) */}
-      {side === 'right' && isActiveSpread && (
+      {/* Outer-Edge Die-Cut Quick Study Sticker on EVERY Page (Left & Right — strictly outside page margin, ZERO overlap, NEVER flips page!) */}
+      {isActiveSpread && (
         <>
           <button
             type="button"
-            className={`note-edge-sticker ${stickerOpen ? 'is-popped' : ''}`}
-            style={{ borderColor: '#ffffff', background: chapter.accent }}
+            className={`note-edge-sticker is-side-${side} ${stickerOpen ? 'is-popped' : ''}`}
+            style={{ borderColor: '#ffffff', background: side === 'right' ? chapter.accent : pageData.accent }}
             data-interactive="true"
             onClick={handleStickerTap}
             aria-expanded={stickerOpen}
-            title={`Tap study sticker: ${chapter.stickerText} (never flips page)`}
+            title={`Quick Study Sticker: ${stickerBadgeMain} (never flips page)`}
           >
-            <span className="nes-main">{chapter.stickerText}</span>
-            <span className="nes-sub">{chapter.stickerSub}</span>
+            <span className="nes-main">{stickerBadgeMain}</span>
+            <span className="nes-sub">{stickerBadgeSub}</span>
           </button>
 
           {stickerOpen && (
             <div
-              className="sticker-tip-popover"
+              className={`sticker-tip-popover is-side-${side}`}
               data-interactive="true"
               onClick={handleStickerTap}
               role="dialog"
-              aria-label={`Study Tip: ${chapter.stickerText}`}
+              aria-label={`Quick Study Tip: ${stickerBadgeMain}`}
             >
               <div className="stp-head" style={{ color: chapter.accent }}>
-                <span>★ QUICK STUDY STICKER</span>
+                <span>★ QUICK STUDY STICKER (P.{pageNum})</span>
                 <span>✕</span>
               </div>
               <p className="stp-body">{stickerTipText}</p>
@@ -311,50 +360,69 @@ export const NotePage: React.FC<NotePageProps> = React.memo(({
   );
 });
 
-/**
- * Finale Right Page: Complete Chapter Index & Author Summary with quick jump buttons!
- */
 interface FinaleIndexPageProps {
   onJumpSpread: (spread: number) => void;
+  meditationMode: MeditationMode;
+  isAudioPlaying?: boolean;
+  onToggleMeditation: () => void;
 }
 
-export const FinaleIndexPage: React.FC<FinaleIndexPageProps> = React.memo(({ onJumpSpread }) => {
+export const FinaleIndexPage: React.FC<FinaleIndexPageProps> = React.memo(({
+  onJumpSpread,
+  meditationMode,
+  isAudioPlaying = false,
+  onToggleMeditation,
+}) => {
   return (
     <div className="passport-page page-right" style={{ backgroundColor: '#f3efe3' }}>
-      <GutterStitches side="right" lightThread={false} />
-      <div className="page-pad c-page-stack">
-        <div className="c-title-block">
-          <h2 className="c-heading-xl">COMPLETE INDEX</h2>
-          <p className="c-lead-text">
-            All <strong>{TOTAL_PDF_PAGES} expanded pages</strong> (diagrams, real-life examples &amp; explanations) — tap any chapter to jump!
-          </p>
+      <GutterStitches side="right" />
+      <div className="retyped-page-inner">
+        <div className="note-page-topbar">
+          <span className="note-page-pill" style={{ backgroundColor: '#2f49b8' }}>
+            INDEX
+          </span>
+          <span className="note-chapter-title">ALL {TOTAL_PDF_PAGES} PAGES</span>
+          <YsMeditationButton
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={onToggleMeditation}
+          />
         </div>
 
-        <div className="c-index-grid">
-          {CHAPTERS.map((ch, idx) => (
-            <button
-              key={ch.id}
-              type="button"
-              className="c-index-btn"
-              data-interactive="true"
-              onClick={(e) => {
-                e.stopPropagation();
-                onJumpSpread(ch.spread);
-              }}
-            >
-              <span className="c-idx-num" style={{ background: ch.accent }}>
-                0{idx + 1}
-              </span>
-              <span className="c-idx-name">{ch.shortLabel}</span>
-              <span className="c-idx-pages">P.{ch.startPage}–{ch.endPage}</span>
-            </button>
-          ))}
+        <div className="rt-header">
+          <h2 className="rt-title" style={{ color: '#1b2654' }}>COMPLETE INDEX</h2>
+          <div className="rt-subtitle">Tap any chapter to jump directly there</div>
         </div>
 
-        <div className="c-signoff-box" style={{ marginTop: 'auto' }}>
-          <span className="c-signoff-tag">COMPLETE ILLUSTRATED EDITION</span>
-          <strong>C Programming Notes</strong>
-          <span>Author: Yogendra · Colourful Logo: YS</span>
+        <div className="rt-body">
+          <div className="c-index-grid">
+            {CHAPTERS.map((ch, idx) => (
+              <button
+                key={ch.id}
+                type="button"
+                className="c-index-btn"
+                data-interactive="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onJumpSpread(ch.spread);
+                }}
+              >
+                <span className="c-idx-num" style={{ background: ch.accent }}>
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="c-idx-name">{ch.shortLabel}</span>
+                <span className="c-idx-pages">P.{ch.startPage}–{ch.endPage}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="rt-open-space-tray">
+            <div className="rt-sticky-note" style={{ backgroundColor: '#fff5a8' }}>
+              <span className="rsn-pin" style={{ background: '#c9413e' }} />
+              <span className="rsn-label">AUTHOR NOTE</span>
+              <span className="rsn-text">Tap the colourful YS logo on any page for relaxing birds, rain &amp; nature meditation sounds!</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

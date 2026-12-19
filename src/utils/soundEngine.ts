@@ -1,11 +1,37 @@
 // Zero-dependency Web Audio API procedural tactile sound synthesizer
 // Full-scale normalized paper foley + async AudioContext unlock so every flip sounds crisp & immediate.
 
+export type MeditationMode =
+  | 'off'
+  | 'rain-birds'
+  | 'forest-wildlife'
+  | 'gentle-rain'
+  | 'zen-bowl'
+  | 'punjabi-vibe'
+  | 'indian-lofi'
+  | 'vice-city-synth';
+
+export const MEDITATION_LABELS: Record<MeditationMode, string> = {
+  off: 'Audio Off',
+  'rain-birds': 'Rain & Morning Birds',
+  'forest-wildlife': 'Forest Wildlife & Breeze',
+  'gentle-rain': 'Gentle Study Rain',
+  'zen-bowl': '432Hz Zen Bowl',
+  'punjabi-vibe': 'Desi Tumbi & Bass Beat',
+  'indian-lofi': 'Indian Sitar Lo-Fi',
+  'vice-city-synth': 'GTA-6 Vice Synthwave',
+};
+
 class TactileSoundEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private masterGain: GainNode | null = null;
   private muted: boolean = false;
+  // Ambient Meditation Soundscape state
+  private meditationMode: MeditationMode = 'off';
+  private ambientGain: GainNode | null = null;
+  private ambientSources: Array<{ stop: () => void }> = [];
+  private wildlifeTimer: number | null = null;
 
   private initContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -282,6 +308,318 @@ class TactileSoundEngine {
 
       osc.start(now);
       osc.stop(now + 0.07);
+    });
+  }
+
+  /* ==========================================================================
+   * PROCEDURAL NATURE & MEDITATION SOUNDSCAPE (Rain, Birds, Wildlife, Zen Bowl)
+   * Triggered by clicking/tapping the colourful YS logo on any page!
+   * ========================================================================== */
+
+  public getMeditationMode(): MeditationMode {
+    return this.meditationMode;
+  }
+
+  public stopMeditation(): void {
+    this.meditationMode = 'off';
+    if (this.wildlifeTimer !== null) {
+      window.clearInterval(this.wildlifeTimer);
+      this.wildlifeTimer = null;
+    }
+    if (this.ambientGain && this.ctx) {
+      try {
+        this.ambientGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.18);
+      } catch {
+        // ignore
+      }
+    }
+    const oldSources = this.ambientSources;
+    this.ambientSources = [];
+    window.setTimeout(() => {
+      oldSources.forEach((s) => {
+        try {
+          s.stop();
+        } catch {
+          // ignore
+        }
+      });
+    }, 450);
+  }
+
+  private playBirdChirp(ctx: AudioContext, dest: AudioNode): void {
+    const now = ctx.currentTime;
+    const baseFreq = 2200 + Math.random() * 1400;
+    const chirps = Math.random() > 0.4 ? 2 : 3;
+
+    for (let i = 0; i < chirps; i++) {
+      const start = now + i * (0.11 + Math.random() * 0.05);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq, start);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * (1.28 + Math.random() * 0.18), start + 0.045);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, start + 0.095);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.055, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.1);
+
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(start);
+      osc.stop(start + 0.11);
+    }
+  }
+
+  private playOwlOrWildlifeCall(ctx: AudioContext, dest: AudioNode): void {
+    const now = ctx.currentTime;
+    if (Math.random() > 0.45) {
+      // Soft distant forest owl "hoo-hooo"
+      [0, 0.34].forEach((offset, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const f = idx === 0 ? 410 : 370;
+        osc.frequency.setValueAtTime(f, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.9, now + offset + (idx === 0 ? 0.22 : 0.48));
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.045, now + offset + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + (idx === 0 ? 0.24 : 0.5));
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.55);
+      });
+    } else {
+      // Gentle evening cricket trill
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(4150 + Math.random() * 250, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      for (let k = 0; k < 5; k++) {
+        gain.gain.linearRampToValueAtTime(0.014, now + k * 0.07 + 0.02);
+        gain.gain.linearRampToValueAtTime(0.001, now + k * 0.07 + 0.06);
+      }
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    }
+  }
+
+  public startMeditation(mode: MeditationMode): void {
+    if (mode === 'off') {
+      this.stopMeditation();
+      return;
+    }
+
+    this.stopMeditation();
+    this.meditationMode = mode;
+
+    this.runWithAudio((ctx, dest, noiseBuf) => {
+      const amb = ctx.createGain();
+      amb.gain.setValueAtTime(0.0001, ctx.currentTime);
+      amb.gain.linearRampToValueAtTime(0.38, ctx.currentTime + 0.8);
+      amb.connect(dest);
+      this.ambientGain = amb;
+
+      if (mode === 'rain-birds' || mode === 'gentle-rain' || mode === 'forest-wildlife') {
+        // Looping soft rain / forest breeze bed
+        const rainSrc = ctx.createBufferSource();
+        rainSrc.buffer = noiseBuf;
+        rainSrc.loop = true;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = mode === 'forest-wildlife' ? 520 : 1250;
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = mode === 'forest-wildlife' ? 140 : 280;
+
+        const bedGain = ctx.createGain();
+        bedGain.gain.value = mode === 'gentle-rain' ? 0.46 : 0.3;
+
+        rainSrc.connect(hp);
+        hp.connect(lp);
+        lp.connect(bedGain);
+        bedGain.connect(amb);
+        rainSrc.start();
+        this.ambientSources.push(rainSrc);
+      }
+
+      if (mode === 'zen-bowl') {
+        // Warm 432Hz + 216Hz harmonic singing bowl meditation pad
+        [216, 432, 648].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          g.gain.value = idx === 0 ? 0.14 : idx === 1 ? 0.1 : 0.04;
+          osc.connect(g);
+          g.connect(amb);
+          osc.start();
+          this.ambientSources.push(osc);
+        });
+      }
+
+      // Immediate soothing cue + periodic birds / wildlife calls
+      if (mode === 'rain-birds') {
+        this.playBirdChirp(ctx, amb);
+        this.wildlifeTimer = window.setInterval(() => {
+          if (this.meditationMode === 'rain-birds' && this.ctx && this.ambientGain) {
+            this.playBirdChirp(this.ctx, this.ambientGain);
+          }
+        }, 3200);
+      } else if (mode === 'forest-wildlife') {
+        this.playOwlOrWildlifeCall(ctx, amb);
+        this.wildlifeTimer = window.setInterval(() => {
+          if (this.meditationMode === 'forest-wildlife' && this.ctx && this.ambientGain) {
+            if (Math.random() > 0.5) {
+              this.playBirdChirp(this.ctx, this.ambientGain);
+            } else {
+              this.playOwlOrWildlifeCall(this.ctx, this.ambientGain);
+            }
+          }
+        }, 3600);
+      } else if (mode === 'punjabi-vibe') {
+        // Punchy Desi Tumbi + 808 Bass Beat (Karan Aujla / Punjabi Hip-Hop inspired groove, ~96 BPM)
+        const riff = [293.66, 349.23, 392.0, 440.0, 392.0, 349.23, 329.63, 293.66]; // D minor pentatonic tumbi
+        let step = 0;
+        const playStep = () => {
+          if (this.meditationMode !== 'punjabi-vibe' || !this.ctx || !this.ambientGain) return;
+          const t = this.ctx.currentTime;
+          // 1. Tumbi plucked synth
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(1900, t);
+          lp.frequency.exponentialRampToValueAtTime(420, t + 0.16);
+          osc.frequency.setValueAtTime(riff[step % riff.length], t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.14, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(lp); lp.connect(g); g.connect(this.ambientGain);
+          osc.start(t); osc.stop(t + 0.24);
+
+          // 2. Deep 808 kick on beats 0, 3, 4
+          if (step % 8 === 0 || step % 8 === 3 || step % 8 === 4) {
+            const kick = this.ctx.createOscillator();
+            const kg = this.ctx.createGain();
+            kick.type = 'sine';
+            kick.frequency.setValueAtTime(118, t);
+            kick.frequency.exponentialRampToValueAtTime(38, t + 0.15);
+            kg.gain.setValueAtTime(0.32, t);
+            kg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+            kick.connect(kg); kg.connect(this.ambientGain);
+            kick.start(t); kick.stop(t + 0.22);
+          }
+
+          // 3. Crisp clap/snap on beats 2, 6
+          if ((step % 8 === 2 || step % 8 === 6) && this.noiseBuffer) {
+            const sn = this.ctx.createBufferSource();
+            sn.buffer = this.noiseBuffer;
+            const hp = this.ctx.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 1600;
+            const sg = this.ctx.createGain();
+            sg.gain.setValueAtTime(0.16, t);
+            sg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+            sn.connect(hp); hp.connect(sg); sg.connect(this.ambientGain);
+            sn.start(t, 0.1, 0.1);
+          }
+          step++;
+        };
+        playStep();
+        this.wildlifeTimer = window.setInterval(playStep, 310);
+      } else if (mode === 'indian-lofi') {
+        // Chill Indian Lo-Fi Sitar / Raag Bhupali Pentatonic Melody + Warm Tanpura Drone
+        const drone = ctx.createOscillator();
+        const dg = ctx.createGain();
+        drone.type = 'triangle';
+        drone.frequency.value = 130.81; // C3 Tanpura Sa
+        dg.gain.value = 0.09;
+        drone.connect(dg); dg.connect(amb);
+        drone.start();
+        this.ambientSources.push(drone);
+
+        const raag = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0];
+        let step = 0;
+        const playSitar = () => {
+          if (this.meditationMode !== 'indian-lofi' || !this.ctx || !this.ambientGain) return;
+          const t = this.ctx.currentTime;
+          const note = raag[(step + (step % 3 === 0 ? 2 : 0)) % raag.length];
+          const osc = this.ctx.createOscillator();
+          const bp = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note * 0.99, t);
+          osc.frequency.exponentialRampToValueAtTime(note, t + 0.06);
+          bp.type = 'bandpass'; bp.frequency.value = note * 2.2; bp.Q.value = 1.8;
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.16, t + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+          osc.connect(bp); bp.connect(g); g.connect(this.ambientGain);
+          osc.start(t); osc.stop(t + 0.55);
+          step++;
+        };
+        playSitar();
+        this.wildlifeTimer = window.setInterval(playSitar, 520);
+      } else if (mode === 'vice-city-synth') {
+        // GTA-6 / Vice City 80s Neon Synthwave Theme Groove (~108 BPM)
+        const bassline = [110.0, 110.0, 130.81, 130.81, 87.31, 87.31, 98.0, 98.0]; // A-C-F-G synthwave progression
+        const lead = [440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0, 440.0];
+        let step = 0;
+        const playSynth = () => {
+          if (this.meditationMode !== 'vice-city-synth' || !this.ctx || !this.ambientGain) return;
+          const t = this.ctx.currentTime;
+          // 1. Pulsing analog sawtooth bass
+          const bOsc = this.ctx.createOscillator();
+          const bLp = this.ctx.createBiquadFilter();
+          const bG = this.ctx.createGain();
+          bOsc.type = 'sawtooth';
+          bOsc.frequency.value = bassline[Math.floor(step / 2) % bassline.length];
+          bLp.type = 'lowpass'; bLp.frequency.setValueAtTime(680, t);
+          bLp.frequency.exponentialRampToValueAtTime(220, t + 0.22);
+          bG.gain.setValueAtTime(0.16, t);
+          bG.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          bOsc.connect(bLp); bLp.connect(bG); bG.connect(this.ambientGain);
+          bOsc.start(t); bOsc.stop(t + 0.25);
+
+          // 2. Retro neon lead arpeggio on alternating steps
+          if (step % 2 === 0) {
+            const lOsc = this.ctx.createOscillator();
+            const lG = this.ctx.createGain();
+            lOsc.type = 'square';
+            const lLp = this.ctx.createBiquadFilter();
+            lLp.type = 'lowpass'; lLp.frequency.value = 1800;
+            lOsc.frequency.value = lead[(step / 2) % lead.length];
+            lG.gain.setValueAtTime(0.001, t);
+            lG.gain.linearRampToValueAtTime(0.075, t + 0.02);
+            lG.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            lOsc.connect(lLp); lLp.connect(lG); lG.connect(this.ambientGain);
+            lOsc.start(t); lOsc.stop(t + 0.4);
+          }
+
+          // 3. Punchy 80s kick on even steps
+          if (step % 2 === 0) {
+            const k = this.ctx.createOscillator();
+            const kg = this.ctx.createGain();
+            k.type = 'sine';
+            k.frequency.setValueAtTime(130, t);
+            k.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+            kg.gain.setValueAtTime(0.24, t);
+            kg.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            k.connect(kg); kg.connect(this.ambientGain);
+            k.start(t); k.stop(t + 0.18);
+          }
+          step++;
+        };
+        playSynth();
+        this.wildlifeTimer = window.setInterval(playSynth, 275);
+      }
     });
   }
 }

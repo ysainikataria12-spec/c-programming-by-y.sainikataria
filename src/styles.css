@@ -4783,3 +4783,1806 @@ button {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
   pointer-events: none;
 }
+
+
+/* ============================================================================
+ * 21. LUXURY LEATHER (ZERO WHITE SPARKLES), REALISTIC CENTER BINDING,
+ *     PLANT & ANIMAL SHADOWS, YS MEDITATION BUTTON & RESPONSIVE STICKY NOTES
+ * ========================================================================== */
+
+/* Eliminate all 1px white aliasing lines & bright white pixel sparkles in 3D! */
+.leather-cover {
+  background:
+    radial-gradient(ellipse 90% 72% at 28% 18%, #2e407d 0%, #1f2d5e 48%, #152047 84%, #0f1838 100%) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(120, 148, 220, 0.22),
+    inset 0 -5px 12px rgba(5, 8, 24, 0.82),
+    inset -4px 0 10px rgba(6, 10, 28, 0.62),
+    inset 4px 0 10px rgba(6, 10, 28, 0.52) !important;
+  outline: none !important;
+}
+
+.leather-grain-layer {
+  opacity: 0.26 !important;
+  background-image:
+    radial-gradient(circle at 30% 35%, rgba(7, 11, 28, 0.45) 1px, transparent 2.2px),
+    radial-gradient(circle at 75% 70%, rgba(12, 18, 44, 0.36) 1.2px, transparent 2.5px) !important;
+  background-size: 11px 11px, 16px 16px !important;
+}
+
+.cover-board-edge {
+  background: linear-gradient(180deg, #10193a 0%, #1c2a59 50%, #0b122b 100%) !important;
+}
+
+/* Premium Antique-Brass & Embossed Leather Corner Guards */
+.leather-corner-guard {
+  width: 30px;
+  height: 30px;
+  border-color: rgba(226, 198, 132, 0.58) !important;
+  box-shadow: inset 0 0 8px rgba(8, 12, 32, 0.52);
+}
+
+.leather-stitch-perimeter {
+  border-color: rgba(214, 192, 142, 0.34) !important;
+}
+
+/* Crisp Rounded Book Page Corners & Anti-Flicker GPU Composition */
+.passport-page.page-left {
+  border-radius: 14px 2px 2px 14px !important;
+}
+
+.passport-page.page-right {
+  border-radius: 2px 14px 14px 2px !important;
+}
+
+.book-leaf {
+  will-change: transform;
+}
+
+.leaf-face {
+  outline: none !important;
+}
+
+/* Luxury Realistic Deep Book-Fold Center Binding (Replaces cheap white dashes!) */
+.luxury-gutter-fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.gutter-fold-left {
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(28, 22, 14, 0) 0%,
+    rgba(28, 22, 14, 0.04) 45%,
+    rgba(24, 18, 10, 0.14) 82%,
+    rgba(16, 12, 8, 0.28) 100%
+  );
+}
+
+.gutter-fold-right {
+  left: 0;
+  background: linear-gradient(
+    270deg,
+    rgba(28, 22, 14, 0) 0%,
+    rgba(28, 22, 14, 0.04) 45%,
+    rgba(24, 18, 10, 0.14) 82%,
+    rgba(16, 12, 8, 0.28) 100%
+  );
+}
+
+.gutter-crease-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(18, 14, 10, 0.22);
+}
+
+.gutter-fold-left .gutter-crease-line {
+  right: 0;
+}
+
+.gutter-fold-right .gutter-crease-line {
+  left: 0;
+}
+
+/* Dynamic Plant & Wildlife Animal Gobo Shadows (Shift smoothly on every page flip!) */
+.stage-nature-shadows {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.nature-shadow-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Colourful YS Logo Meditation Audio Button on Every Page */
+.ys-page-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 27, 24, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.ys-page-btn:hover {
+  transform: scale(1.08);
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(45, 110, 220, 0.25);
+}
+
+.ys-page-btn.is-playing {
+  background: #141e3d;
+  border-color: #66ffe6;
+  box-shadow: 0 0 10px rgba(102, 255, 230, 0.45);
+}
+
+.ys-page-svg {
+  width: 26px;
+  height: 14px;
+  display: block;
+}
+
+.ys-sound-wave {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5cf2d6;
+  margin-left: 3px;
+  animation: ysPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes ysPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.cover-ys-badge.is-ys-clickable {
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cover-ys-badge.is-ys-clickable:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 14px rgba(102, 255, 230, 0.35);
+}
+
+/* Floating Active Meditation Soundscape Pill */
+.ys-meditation-pill {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(14, 26, 36, 0.92);
+  border: 1px solid rgba(102, 255, 230, 0.42);
+  color: #eef7ff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.ymp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5cf2d6;
+  animation: ysPulse 1.2s ease-in-out infinite;
+}
+
+.ys-meditation-pill button {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ys-meditation-pill button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Responsive Tactile Sticky Notes & Extra Stickers on Open/Blank Page Space */
+.rt-open-space-tray {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rt-sticky-note {
+  position: relative;
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 11px 9px;
+  border: none;
+  border-radius: 2px 2px 14px 2px;
+  box-shadow:
+    2px 4px 12px rgba(24, 20, 12, 0.16),
+    inset -8px -8px 14px rgba(0, 0, 0, 0.04);
+  transform: rotate(-1.2deg) translateZ(3px);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.rt-sticky-note:hover,
+.rt-sticky-note.is-lifted {
+  transform: rotate(0.5deg) translateY(-3px) scale(1.02) translateZ(5px);
+  box-shadow: 4px 8px 18px rgba(24, 20, 12, 0.22);
+}
+
+.rsn-pin {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+.rsn-label {
+  font-family: var(--font-mono);
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(28, 25, 18, 0.65);
+}
+
+.rsn-text {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 10.6px;
+  line-height: 1.36;
+  color: #1f1c15;
+}
+
+/* Multi-Device Mobile & Tablet Ergonomic Tuning */
+@media (max-width: 1024px) {
+  .book-bottom-dock {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .dock-chip {
+    font-size: 10.5px;
+    padding: 4px 7px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ys-meditation-pill {
+    top: max(56px, env(safe-area-inset-top));
+    font-size: 9.5px;
+    padding: 5px 10px;
+  }
+  .rt-open-space-tray {
+    gap: 6px;
+  }
+  .rt-sticky-note {
+    padding: 8px 9px;
+  }
+}
+
+
+/* ============================================================================
+ * 22. 4K & 8K PIXEL-TO-PIXEL ULTRA-HD CLARITY + VECTOR FULL-GRAIN PEBBLED LEATHER
+ * ========================================================================== */
+
+/* Adaptive 4K / 8K 3D Camera Perspective so foreshortening stays razor-sharp at any resolution */
+.book-perspective-scene {
+  perspective: clamp(2200px, 155vw, 6800px) !important;
+  -webkit-perspective: clamp(2200px, 155vw, 6800px) !important;
+}
+
+/* Prevent Chromium low-res layer caching on scaled 3D leaves so text & SVG stay pixel-sharp at 4K/8K! */
+.book-leaf {
+  will-change: auto !important;
+}
+
+.book-3d-rig,
+.retyped-page-inner {
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.book-3d-rig svg {
+  shape-rendering: geometricPrecision;
+}
+
+/* Photorealistic Vector Full-Grain Italian Pebbled Leather (Infinitely sharp at 4K & 8K!) */
+.leather-cover {
+  background:
+    radial-gradient(
+      ellipse 78% 64% at var(--foil-x, 34%) var(--foil-y, 24%),
+      rgba(96, 126, 214, 0.26) 0%,
+      rgba(44, 62, 122, 0.1) 46%,
+      rgba(10, 16, 40, 0) 78%
+    ),
+    linear-gradient(155deg, #27376e 0%, #1c2957 42%, #131d42 78%, #0d1430 100%) !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(154, 178, 240, 0.2),
+    inset 0 -6px 14px rgba(4, 7, 20, 0.86),
+    inset -4px 0 10px rgba(5, 9, 24, 0.68),
+    inset 5px 0 12px rgba(5, 9, 24, 0.56) !important;
+}
+
+/* Pure Vector SVG Organic Pebbled Calfskin Micro-Grain (Zero white sparkles, 8K crisp!) */
+.leather-grain-layer {
+  opacity: 0.52 !important;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none'%3E%3Cpath d='M4 7c3-4 9-3 11 1s-1 9-5 10-9-2-8-6 0-3 2-5zm19-2c4-3 10-1 11 4s-3 9-8 9-8-4-7-8 1-3 4-5zm16 9c3-3 8-2 9 3s-2 8-6 8-7-3-6-7 1-2 3-4zM6 25c4-3 10-2 11 3s-2 9-7 9-8-3-7-7 0-3 3-5zm18 3c4-3 9-1 10 4s-2 9-7 9-8-4-7-8 1-3 4-5zm16 7c3-2 7-1 8 3s-2 7-6 7-6-3-5-6 1-2 3-4zM12 40c3-2 8-1 9 3s-2 6-6 6-6-2-5-5 0-2 2-4z' fill='rgba(255,255,255,0.11)' stroke='rgba(4,8,24,0.46)' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-size: 28px 28px !important;
+}
+
+/* Dynamic Satin Specular Leather Sheen tracking 3D tilt angle */
+.leather-foil-sheen {
+  background: radial-gradient(
+    circle 260px at var(--foil-x, 50%) var(--foil-y, 50%),
+    rgba(196, 216, 255, 0.14) 0%,
+    rgba(140, 170, 240, 0.05) 42%,
+    transparent 74%
+  ) !important;
+}
+
+/* Debossed Luxury Spine Hinge Groove + 5 Raised Leather Spine Hub Ribs */
+.leather-spine-groove {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 10, 26, 0.65) 0%,
+    rgba(180, 198, 245, 0.14) 45%,
+    rgba(6, 10, 26, 0.45) 100%
+  ) !important;
+}
+
+.spine-leather-ribs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, transparent 14%, rgba(214, 192, 142, 0.28) 14.8%, rgba(6, 10, 26, 0.65) 15.6%, transparent 16.5%),
+    linear-gradient(180deg, transparent 31%, rgba(214, 192, 142, 0.28) 31.8%, rgba(6, 10, 26, 0.65) 32.6%, transparent 33.5%),
+    linear-gradient(180deg, transparent 67%, rgba(214, 192, 142, 0.28) 67.8%, rgba(6, 10, 26, 0.65) 68.6%, transparent 69.5%),
+    linear-gradient(180deg, transparent 84%, rgba(214, 192, 142, 0.28) 84.8%, rgba(6, 10, 26, 0.65) 85.6%, transparent 86.5%);
+}
+
+/* Luxury Antique-Gold Corner Guards with Subtle Metallic Bevel */
+.leather-corner-guard {
+  width: 34px;
+  height: 34px;
+  border-color: rgba(232, 204, 138, 0.72) !important;
+  box-shadow:
+    inset 0 0 6px rgba(8, 12, 32, 0.6),
+    0 0 2px rgba(232, 204, 138, 0.25);
+}
+
+/* Ultra-Fine Vector Cotton-Rag Paper Weave for 4K/8K Zoom Crispness */
+.retyped-page {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 12h24M12 0v24' stroke='rgba(28,25,20,0.025)' stroke-width='0.5'/%3E%3C/svg%3E") !important;
+  background-size: 16px 16px !important;
+}
+
+/* High-Resolution 4K (2560px+) & 8K (3840px+) UI Chrome Scaling */
+@media (min-width: 2200px) {
+  .book-bottom-dock {
+    padding: 8px 16px;
+    gap: 10px;
+  }
+  .dock-chip,
+  .dock-page-readout {
+    font-size: 13.5px;
+    padding: 6px 12px;
+  }
+  .stage-nav-arrow {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+
+/* ============================================================================
+ * 23. RAZOR-SHARP 3D COVER & EDGE FIX (NO FLATTENING BLUR!) + 6 DYNAMIC SEASONS
+ * ========================================================================== */
+
+/* CRITICAL 3D BLUR FIX: Remove mix-blend-mode inside preserve-3d so Chromium NEVER
+   downsamples/flattens the leather cover or 3D edges into a blurry offscreen texture! */
+.leather-grain-layer {
+  mix-blend-mode: normal !important;
+  opacity: 0.44 !important;
+  transform: translateZ(0.2px);
+}
+
+.leather-cover,
+.cover-board-edge,
+.paper-stack-thickness,
+.book-leather-spine {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* Razor-sharp crisp 3D board & stacked paper edges */
+.cover-board-edge {
+  border: 0.5px solid rgba(214, 192, 142, 0.24);
+  box-shadow: inset 0 0 2px rgba(4, 7, 20, 0.72);
+}
+
+.paper-stack-thickness {
+  border: 0.5px solid rgba(110, 98, 78, 0.35);
+}
+
+/* Guarantee stage & ALL season animations stay strictly BEHIND the 3D book (100% readable pages!) */
+.stage-env {
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+.passport-stage-interactive {
+  z-index: 10 !important;
+}
+
+/* 6 Dynamic Season Atmosphere Washes (Smooth 0.9s crossfade on page flip) */
+.season-tint-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: background 0.95s ease;
+}
+
+.season-sunny .season-tint-layer {
+  background: radial-gradient(circle at 18% 12%, rgba(255, 224, 128, 0.22) 0%, transparent 56%);
+}
+
+.season-rainy .season-tint-layer {
+  background: linear-gradient(160deg, rgba(16, 46, 62, 0.44) 0%, rgba(12, 34, 46, 0.32) 100%);
+}
+
+.season-spring .season-tint-layer {
+  background: radial-gradient(circle at 82% 16%, rgba(255, 192, 214, 0.16) 0%, transparent 52%);
+}
+
+.season-winter .season-tint-layer {
+  background: linear-gradient(180deg, rgba(180, 224, 245, 0.16) 0%, rgba(14, 48, 66, 0.28) 100%);
+}
+
+.season-autumn .season-tint-layer {
+  background: radial-gradient(circle at 75% 80%, rgba(232, 134, 52, 0.22) 0%, transparent 60%);
+}
+
+.season-night .season-tint-layer {
+  background: linear-gradient(180deg, rgba(8, 18, 36, 0.52) 0%, rgba(10, 24, 38, 0.36) 100%);
+}
+
+.season-fx-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Sunny Day Golden Beams */
+.season-sunbeams {
+  position: absolute;
+  inset: -20%;
+  background: repeating-linear-gradient(
+    -32deg,
+    rgba(255, 236, 160, 0.08) 0px,
+    rgba(255, 236, 160, 0.08) 46px,
+    transparent 46px,
+    transparent 130px
+  );
+  animation: sunDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes sunDrift {
+  from { transform: translate3d(-2%, -2%, 0); opacity: 0.7; }
+  to { transform: translate3d(2%, 2%, 0); opacity: 1; }
+}
+
+/* Rainy Day Streaks */
+.rain-drop {
+  position: absolute;
+  top: -12%;
+  width: 1.5px;
+  height: 54px;
+  background: linear-gradient(180deg, transparent, rgba(196, 235, 255, 0.55));
+  transform: rotate(12deg);
+  animation: rainFall linear infinite;
+}
+
+@keyframes rainFall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(12deg); opacity: 0; }
+  15% { opacity: 0.85; }
+  100% { transform: translate3d(-60px, 115vh, 0) rotate(12deg); opacity: 0; }
+}
+
+/* Spring Day Petals */
+.spring-petal {
+  position: absolute;
+  top: -8%;
+  width: 10px;
+  height: 7px;
+  border-radius: 70% 30% 70% 30%;
+  background: rgba(255, 198, 218, 0.72);
+  animation: petalDrift linear infinite;
+}
+
+@keyframes petalDrift {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.85; }
+  100% { transform: translate3d(70px, 112vh, 0) rotate(320deg); opacity: 0; }
+}
+
+/* Winter Day Snowflakes */
+.winter-flake {
+  position: absolute;
+  top: -8%;
+  border-radius: 50%;
+  background: rgba(240, 250, 255, 0.78);
+  animation: snowFall linear infinite;
+}
+
+@keyframes snowFall {
+  0% { transform: translate3d(0, -6vh, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate3d(-35px, 112vh, 0); opacity: 0; }
+}
+
+/* Autumn Day Falling Leaves */
+.autumn-leaf {
+  position: absolute;
+  top: -8%;
+  width: 12px;
+  height: 8px;
+  border-radius: 80% 10% 80% 10%;
+  background: rgba(235, 146, 62, 0.72);
+  animation: leafDrift linear infinite;
+}
+
+@keyframes leafDrift {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.85; }
+  100% { transform: translate3d(-65px, 112vh, 0) rotate(280deg); opacity: 0; }
+}
+
+/* Starry Night Fireflies */
+.night-firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(245, 240, 175, 0.85);
+  box-shadow: 0 0 8px rgba(245, 240, 175, 0.8);
+  animation: fireflyGlow 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes fireflyGlow {
+  0% { opacity: 0.2; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1.35); }
+}
+
+/* Subtle Season Indicator Pill on Top-Left Beside Back Button (Zero overlap with bottom dock!) */
+.season-corner-pill {
+  position: fixed;
+  left: max(62px, calc(env(safe-area-inset-left) + 58px));
+  top: max(18px, env(safe-area-inset-top));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(12, 26, 20, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(240, 248, 244, 0.86);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .season-corner-pill {
+    display: none;
+  }
+}
+
+/* ============================================================================
+ * 24. GOOGLE DRIVE & LOCAL AUDIO PLAYER DRAWER + READER SETTINGS + DARK THEME
+ * ========================================================================== */
+
+.corner-util-btn.is-active-util {
+  background: #f5f1e6 !important;
+  color: #13221a !important;
+}
+
+.ys-meditation-pill.is-mini-open {
+  cursor: pointer;
+}
+
+/* Dynamic Adjustable Font Scaling (--reader-font-scale) */
+.rt-title {
+  font-size: calc(21.5px * var(--reader-font-scale, 1)) !important;
+}
+.rt-subtitle {
+  font-size: calc(11.8px * var(--reader-font-scale, 1)) !important;
+}
+.rt-para {
+  font-size: calc(11.6px * var(--reader-font-scale, 1)) !important;
+}
+.rt-bullets {
+  font-size: calc(11.4px * var(--reader-font-scale, 1)) !important;
+}
+.rt-code {
+  font-size: calc(10.6px * var(--reader-font-scale, 1)) !important;
+}
+.rt-table,
+.rt-tip,
+.rt-mini-text,
+.rt-keypoint-strip {
+  font-size: calc(10.6px * var(--reader-font-scale, 1)) !important;
+}
+
+/* High-Contrast Comfortable Dark Reading Theme */
+.is-dark-reader .retyped-page {
+  background-color: #161b26 !important;
+  color: #edf2ff !important;
+}
+.is-dark-reader .retyped-page-inner {
+  color: #edf2ff !important;
+}
+.is-dark-reader .rt-title {
+  color: #82c4ff !important;
+}
+.is-dark-reader .rt-subtitle,
+.is-dark-reader .note-chapter-title {
+  color: #a8b7d4 !important;
+}
+.is-dark-reader .rt-para,
+.is-dark-reader .rt-bullets,
+.is-dark-reader .rt-mini-text {
+  color: #e4ebf7 !important;
+}
+.is-dark-reader .rt-sec-head {
+  color: #70f2d9 !important;
+}
+.is-dark-reader .rt-code {
+  background: #0b0e16 !important;
+  border: 1px solid rgba(130, 196, 255, 0.22);
+}
+.is-dark-reader .rt-table {
+  background: #1f2636 !important;
+  color: #edf2ff !important;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.is-dark-reader .rt-explain-box,
+.is-dark-reader .rt-reallife-box,
+.is-dark-reader .rt-tip,
+.is-dark-reader .rt-keypoint-strip {
+  background: #1f2636 !important;
+  color: #edf2ff !important;
+  border-color: rgba(130, 196, 255, 0.26);
+}
+.is-dark-reader .rt-diagram-box {
+  background: #edf3ff !important;
+}
+
+/* Audio Library Drawer (Google Drive + Local Files/Folders + Nature Zen — ZERO Spotify!) */
+.audio-drawer-panel {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  width: min(350px, calc(100vw - 32px));
+  max-height: calc(100vh - 130px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(14, 22, 34, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f2f6ff;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+  font-family: var(--font-sans);
+}
+
+.adp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.adp-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.adp-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(102, 255, 230, 0.16);
+  color: #70f2d9;
+}
+
+.adp-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.adp-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.adp-tab {
+  border: none;
+  background: transparent;
+  color: rgba(240, 245, 255, 0.72);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.adp-tab.is-active {
+  background: #f5f1e6;
+  color: #141c2c;
+}
+
+.adp-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 9px;
+  border-radius: 10px;
+}
+
+.adp-cover-art {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+}
+
+.adp-track-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.adp-track-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adp-track-artist {
+  font-size: 10.5px;
+  color: #a9b9d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adp-track-src {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #70f2d9;
+  margin-top: 2px;
+}
+
+.adp-seek-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #b4c2dc;
+}
+
+.adp-seek-row input[type='range'] {
+  flex: 1;
+  accent-color: #70f2d9;
+  cursor: pointer;
+}
+
+.adp-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.adp-controls-row button {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.adp-controls-row .adp-play-btn {
+  width: 38px;
+  height: 38px;
+  background: #70f2d9;
+  color: #0e1926;
+}
+
+.adp-vol-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 92px;
+}
+
+.adp-vol-wrap input[type='range'] {
+  width: 70px;
+  accent-color: #70f2d9;
+}
+
+.adp-import-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.adp-import-row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(112, 242, 217, 0.35);
+  background: rgba(112, 242, 217, 0.1);
+  color: #d7fff6;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adp-import-row button:hover {
+  background: rgba(112, 242, 217, 0.22);
+}
+
+.adp-tracklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  max-height: 210px;
+  padding-right: 2px;
+}
+
+.adp-track-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 7px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: #eef3ff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.adp-track-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.adp-track-item.is-current {
+  background: rgba(112, 242, 217, 0.14);
+  border-color: rgba(112, 242, 217, 0.45);
+}
+
+.ati-seq {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #fff;
+  padding: 3px 6px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.ati-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ati-title {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ati-sub {
+  font-size: 9.2px;
+  color: #9cb0d1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adp-error {
+  font-size: 10px;
+  color: #ffb0a8;
+  background: rgba(217, 83, 79, 0.18);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.adp-nature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adp-nature-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef3ff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adp-nature-btn.is-active {
+  background: rgba(112, 242, 217, 0.18);
+  border-color: #70f2d9;
+  color: #70f2d9;
+}
+
+/* Reader Settings Panel */
+.reader-settings-panel {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  width: min(290px, calc(100vw - 32px));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(14, 22, 34, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f2f6ff;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-sans);
+}
+
+.rsp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.rsp-progress {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #70f2d9;
+}
+
+.rsp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+}
+
+.rsp-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rsp-btn-group button,
+.rsp-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rsp-bookmarks {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 8px;
+}
+
+.rsp-bm-title {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #a9b9d6;
+  margin-bottom: 5px;
+}
+
+.rsp-bm-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rsp-bm-list button {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(112, 242, 217, 0.4);
+  background: rgba(112, 242, 217, 0.14);
+  color: #d7fff6;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+
+
+
+/* ============================================================================
+ * 25. ULTRA-SHARP LARGER FONTS, FLUSH 3D EDGES & REALISTIC SUNRISE/SUNSET/MOON/SNOW
+ * ========================================================================== */
+
+/* Noticeably Larger, Higher-Resolution Crisp Fonts Across Every Small Text Element */
+.retyped-page-inner {
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+}
+
+.note-page-pill {
+  font-size: calc(9.5px * var(--reader-font-scale, 1)) !important;
+  padding: 2.5px 8px !important;
+}
+
+.note-chapter-title {
+  font-size: calc(9.8px * var(--reader-font-scale, 1)) !important;
+  font-weight: 700 !important;
+}
+
+.rt-title {
+  font-size: calc(22.5px * var(--reader-font-scale, 1)) !important;
+  letter-spacing: 0.01em;
+}
+
+.rt-subtitle {
+  font-size: calc(12.6px * var(--reader-font-scale, 1)) !important;
+  font-weight: 500;
+}
+
+.rt-sec-head {
+  font-size: calc(10.5px * var(--reader-font-scale, 1)) !important;
+  letter-spacing: 0.05em;
+}
+
+.rt-para {
+  font-size: calc(12.6px * var(--reader-font-scale, 1)) !important;
+  font-weight: 450;
+  line-height: 1.48 !important;
+}
+
+.rt-bullets {
+  font-size: calc(12.4px * var(--reader-font-scale, 1)) !important;
+  font-weight: 450;
+  line-height: 1.46 !important;
+}
+
+.rt-code {
+  font-size: calc(11.4px * var(--reader-font-scale, 1)) !important;
+  line-height: 1.5 !important;
+}
+
+.rt-table {
+  font-size: calc(11.4px * var(--reader-font-scale, 1)) !important;
+}
+
+.rt-table th {
+  font-size: calc(10px * var(--reader-font-scale, 1)) !important;
+}
+
+.rt-tip,
+.rt-mini-text,
+.rt-keypoint-strip,
+.rsn-text {
+  font-size: calc(11.6px * var(--reader-font-scale, 1)) !important;
+  line-height: 1.44 !important;
+}
+
+.rt-mini-kicker,
+.rsn-label {
+  font-size: calc(9.2px * var(--reader-font-scale, 1)) !important;
+}
+
+/* Flush Photorealistic 3D Book Edges (Zero floating seams or gaps on Front/Back/Spine/Fore-edge!) */
+.cover-board-edge {
+  border: none !important;
+  box-shadow:
+    inset 0 0 1px rgba(232, 204, 138, 0.32),
+    inset 0 0 4px rgba(5, 8, 22, 0.85) !important;
+}
+
+.paper-stack-thickness.closed-fore-edge,
+.paper-stack-thickness.closed-top-edge,
+.paper-stack-thickness.closed-bottom-edge {
+  border: 0.5px solid rgba(92, 82, 66, 0.42) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(20, 16, 10, 0.34),
+    inset 0 -2px 4px rgba(20, 16, 10, 0.28) !important;
+}
+
+/* Photorealistic 8-Phase Sky Washes: Sunrise, Sunny, Sunset, Rain, Spring, Winter, Moonrise, Moonset */
+.season-sunrise .season-tint-layer {
+  background:
+    radial-gradient(circle at 14% 88%, rgba(255, 168, 92, 0.48) 0%, rgba(255, 120, 110, 0.22) 34%, transparent 68%),
+    linear-gradient(20deg, rgba(242, 140, 74, 0.24) 0%, rgba(24, 68, 52, 0.12) 60%) !important;
+}
+
+.season-sunset .season-tint-layer {
+  background:
+    radial-gradient(circle at 86% 86%, rgba(255, 98, 56, 0.52) 0%, rgba(196, 62, 118, 0.26) 38%, transparent 72%),
+    linear-gradient(160deg, rgba(38, 22, 62, 0.32) 0%, rgba(214, 92, 52, 0.24) 100%) !important;
+}
+
+.season-moonrise .season-tint-layer {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(186, 214, 255, 0.28) 0%, rgba(62, 98, 168, 0.14) 36%, transparent 66%),
+    linear-gradient(180deg, rgba(8, 16, 36, 0.62) 0%, rgba(10, 26, 42, 0.44) 100%) !important;
+}
+
+.season-moonset .season-tint-layer {
+  background:
+    radial-gradient(circle at 14% 78%, rgba(176, 206, 248, 0.26) 0%, rgba(76, 92, 152, 0.16) 36%, transparent 68%),
+    linear-gradient(180deg, rgba(12, 20, 44, 0.56) 0%, rgba(22, 34, 56, 0.42) 100%) !important;
+}
+
+/* Realistic Glowing Sun Orbs (Sunrise / Midday / Sunset) */
+.celestial-sun {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.celestial-sun.is-rising {
+  left: 6%;
+  bottom: 4%;
+  background: radial-gradient(circle, #fff8d6 0%, #ffcf6e 38%, #ff864c 72%, transparent 100%);
+  box-shadow: 0 0 90px 34px rgba(255, 168, 86, 0.46);
+  animation: sunRiseAnim 12s ease-in-out infinite alternate;
+}
+
+.celestial-sun.is-high {
+  left: 10%;
+  top: 6%;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, #fffdf0 0%, #ffe89e 42%, rgba(255, 224, 128, 0.35) 75%, transparent 100%);
+  box-shadow: 0 0 95px 38px rgba(255, 232, 152, 0.36);
+}
+
+.celestial-sun.is-setting {
+  right: 6%;
+  bottom: 6%;
+  background: radial-gradient(circle, #fff0c2 0%, #ff9b4a 40%, #e04856 76%, transparent 100%);
+  box-shadow: 0 0 110px 40px rgba(242, 92, 64, 0.48);
+  animation: sunSetAnim 12s ease-in-out infinite alternate;
+}
+
+@keyframes sunRiseAnim {
+  from { transform: translate3d(0, 32px, 0) scale(0.95); opacity: 0.85; }
+  to { transform: translate3d(18px, -28px, 0) scale(1.04); opacity: 1; }
+}
+
+@keyframes sunSetAnim {
+  from { transform: translate3d(-14px, -24px, 0) scale(1.03); opacity: 1; }
+  to { transform: translate3d(6px, 34px, 0) scale(0.94); opacity: 0.82; }
+}
+
+/* Realistic Cratered Full Moon (Moonrise & Moonset) */
+.celestial-moon {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e6eefc 56%, #b8c8e6 100%);
+  box-shadow:
+    0 0 55px 18px rgba(196, 220, 255, 0.38),
+    inset -14px -10px 22px rgba(72, 92, 134, 0.32);
+  pointer-events: none;
+}
+
+.celestial-moon.is-rising {
+  right: 7%;
+  top: 12%;
+  animation: moonRiseAnim 14s ease-in-out infinite alternate;
+}
+
+.celestial-moon.is-setting {
+  left: 7%;
+  bottom: 12%;
+  animation: moonSetAnim 14s ease-in-out infinite alternate;
+}
+
+.moon-crater {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(128, 146, 182, 0.26);
+  box-shadow: inset 1px 1px 3px rgba(60, 74, 108, 0.32);
+}
+
+.moon-crater.c1 { width: 22px; height: 22px; top: 24px; left: 26px; }
+.moon-crater.c2 { width: 14px; height: 14px; top: 58px; left: 62px; }
+.moon-crater.c3 { width: 18px; height: 18px; top: 64px; left: 28px; }
+
+@keyframes moonRiseAnim {
+  from { transform: translate3d(0, 36px, 0); opacity: 0.88; }
+  to { transform: translate3d(-16px, -22px, 0); opacity: 1; }
+}
+
+@keyframes moonSetAnim {
+  from { transform: translate3d(14px, -28px, 0); opacity: 0.96; }
+  to { transform: translate3d(-8px, 34px, 0); opacity: 0.72; }
+}
+
+/* Crisp Twinkling Night Stars */
+.night-star {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 5px rgba(220, 238, 255, 0.9);
+  animation: fireflyGlow 2.4s ease-in-out infinite alternate;
+}
+
+/* Realistic Heavy Rain Streaks + Expanding Water Ripples */
+.rain-drop.is-heavy {
+  width: 2px;
+  height: 76px;
+  background: linear-gradient(180deg, transparent, rgba(214, 242, 255, 0.72));
+}
+
+.rain-ripple {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.2px solid rgba(196, 236, 255, 0.42);
+  animation: rippleExpand 2.2s ease-out infinite;
+}
+
+@keyframes rippleExpand {
+  0% { transform: scale(0.2); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* Realistic Soft Bokeh Snowflakes */
+.winter-flake.is-bokeh {
+  filter: blur(1.8px);
+  background: rgba(245, 252, 255, 0.56);
+}
+
+
+/* ============================================================================
+ * 26. SOLID LUXURY LEATHER SPINE BINDING STRIP (WITH COLOURFUL YS LOGO & AUTHOR YOGENDRA)
+ * ========================================================================== */
+
+.book-leather-spine.is-thick-spine {
+  top: -280px !important;
+  height: 560px !important;
+  background:
+    linear-gradient(90deg, #0c132e 0%, #24356b 30%, #2d407c 50%, #1c2a59 75%, #0c132e 100%) !important;
+  backface-visibility: visible !important;
+  -webkit-backface-visibility: visible !important;
+  border-radius: 3px !important;
+  border: 1px solid rgba(232, 204, 138, 0.32) !important;
+  box-shadow:
+    inset 0 0 8px rgba(4, 8, 22, 0.72),
+    0 0 6px rgba(4, 8, 22, 0.45) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.spine-content-stack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 78%;
+  padding: 18px 0;
+}
+
+.spine-ys-logo {
+  width: 22px;
+  height: 12px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.spine-foil-mark {
+  writing-mode: vertical-rl;
+  font-family: 'Oswald', var(--font-sans);
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 0.22em !important;
+  color: #eef4ff !important;
+  text-shadow: 0 1px 2px rgba(5, 8, 24, 0.8);
+}
+
+.spine-author-mark {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #edd08c;
+  text-shadow: 0 1px 2px rgba(5, 8, 24, 0.85);
+}
+
+/* Keep closed stacked paper edges strictly double-sided & crisp without white corner gaps */
+.paper-stack-thickness {
+  backface-visibility: visible !important;
+  -webkit-backface-visibility: visible !important;
+}
+
+
+/* ============================================================================
+ * 27. ZERO-GAP SPINE-TO-COVER MERGE & RAZOR-SHARP ZOOM-OUT TEXT / STICKERS
+ * ========================================================================== */
+
+/* Physically overlap Front & Back leather covers by 1px into the spine at x=0 (ZERO white space!) */
+.leather-cover-front {
+  left: -1px !important;
+}
+
+.leather-cover-back {
+  right: -1px !important;
+}
+
+.book-leather-spine.is-thick-spine {
+  top: -279px !important;
+  height: 558px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow:
+    inset 0 0 6px rgba(4, 8, 22, 0.72),
+    inset 1px 0 0 rgba(21, 32, 71, 0.95),
+    inset -1px 0 0 rgba(21, 32, 71, 0.95) !important;
+}
+
+/* Eliminate zoom-out subpixel blur on text, sticky notes & stickers! */
+.retyped-page-inner,
+.rt-sticky-note,
+.rt-filler-sticker,
+.note-edge-sticker {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.rt-sticky-note {
+  transform: rotate(-1deg) translateZ(0.5px) !important;
+  box-shadow: 1px 3px 8px rgba(24, 20, 12, 0.16) !important;
+}
+
+.rt-filler-sticker {
+  transform: rotate(-2deg) translateZ(0.5px) !important;
+}
+
+
+/* ============================================================================
+ * 28. NATIVE SUBPIXEL CRISP TEXT RENDERING (ZERO BLUR ON LEFT & RIGHT PAGES!)
+ * ========================================================================== */
+
+.leaf-face-front {
+  transform: rotateY(0deg) translateZ(0.1px);
+}
+
+.leaf-face-back {
+  transform: rotateY(180deg) translateZ(0.1px);
+}
+
+.retyped-page-inner {
+  -webkit-font-smoothing: subpixel-antialiased !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+
+/* ============================================================================
+ * 29. QUICK STUDY STICKERS ON ALL PAGES (LEFT & RIGHT OUTER EDGES — ZERO OVERLAP)
+ *     + BIGGER, ULTRA-READABLE INSIDE CONTENT FONT SIZES
+ * ========================================================================== */
+
+/* Touch ONLY the outer book border cleanly at the bottom corners (0px onto the page!) */
+.note-edge-sticker.is-side-right {
+  left: 100% !important;
+  right: auto !important;
+  bottom: 14px !important;
+  top: auto !important;
+  transform: rotate(4deg) translateZ(5px);
+}
+
+.note-edge-sticker.is-side-left {
+  right: 100% !important;
+  left: auto !important;
+  bottom: 14px !important;
+  top: auto !important;
+  transform: rotate(-4deg) translateZ(5px);
+}
+
+.note-edge-sticker.is-side-right:hover {
+  transform: rotate(3deg) scale(1.06) translateZ(6px);
+}
+
+.note-edge-sticker.is-side-left:hover {
+  transform: rotate(-3deg) scale(1.06) translateZ(6px);
+}
+
+.note-edge-sticker.is-side-left.is-popped {
+  transform: rotate(2deg) scale(1.12) translateZ(7px);
+}
+
+.sticker-tip-popover.is-side-left {
+  left: 14px !important;
+  right: auto !important;
+  bottom: 64px !important;
+  top: auto !important;
+}
+
+.sticker-tip-popover.is-side-right {
+  right: 14px !important;
+  left: auto !important;
+  bottom: 64px !important;
+  top: auto !important;
+}
+
+.retyped-page-inner .rt-body {
+  padding-bottom: 42px;
+}
+
+/* Bigger, Effortlessly Readable Inside Page Content Font Sizes */
+.rt-title {
+  font-size: calc(23.5px * var(--reader-font-scale, 1)) !important;
+  line-height: 1.12 !important;
+}
+
+.rt-subtitle {
+  font-size: calc(13.4px * var(--reader-font-scale, 1)) !important;
+}
+
+.rt-sec-head {
+  font-size: calc(11.4px * var(--reader-font-scale, 1)) !important;
+}
+
+.rt-para {
+  font-size: calc(13.8px * var(--reader-font-scale, 1)) !important;
+  line-height: 1.5 !important;
+}
+
+.rt-bullets {
+  font-size: calc(13.6px * var(--reader-font-scale, 1)) !important;
+  line-height: 1.48 !important;
+  gap: 6px !important;
+}
+
+.rt-code {
+  font-size: calc(12.2px * var(--reader-font-scale, 1)) !important;
+  line-height: 1.52 !important;
+  padding: 10px 12px !important;
+}
+
+.rt-table {
+  font-size: calc(12.4px * var(--reader-font-scale, 1)) !important;
+}
+
+.rt-table th {
+  font-size: calc(10.8px * var(--reader-font-scale, 1)) !important;
+}
+
+.rt-tip,
+.rt-mini-text,
+.rt-keypoint-strip,
+.rsn-text {
+  font-size: calc(12.6px * var(--reader-font-scale, 1)) !important;
+  line-height: 1.46 !important;
+}
+
+.rt-mini-kicker,
+.rsn-label {
+  font-size: calc(10px * var(--reader-font-scale, 1)) !important;
+}
+
+@media (max-width: 767px) {
+  .note-edge-sticker.is-side-right {
+    right: -24px !important;
+  }
+  .note-edge-sticker.is-side-left {
+    left: -24px !important;
+  }
+}
+
+
+/* ============================================================================
+ * 30. LOW-RAM GPU OPTIMIZATION, COLOURFUL GRADIENT STICKERS & MULTI-DEVICE FIT
+ * ========================================================================== */
+
+/* Eliminate expensive per-frame backdrop-filter GPU readback during page flips! */
+.book-bottom-dock,
+.audio-drawer-panel,
+.reader-settings-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(12, 22, 30, 0.95) !important;
+}
+
+/* Vibrant Colourful Multi-Gradient Quick Study Stickers! */
+.note-edge-sticker.is-side-left {
+  background: linear-gradient(135deg, #ff5e8e 0%, #ff9a44 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 94, 142, 0.34) !important;
+}
+
+.note-edge-sticker.is-side-right {
+  background: linear-gradient(135deg, #25c5d8 0%, #5b5ef7 55%, #b44cff 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(91, 94, 247, 0.34) !important;
+}
+
+.rt-filler-sticker {
+  background: linear-gradient(135deg, #00b894 0%, #0984e3 100%) !important;
+  box-shadow: 0 4px 12px rgba(9, 132, 227, 0.28) !important;
+}
+
+/* Multi-Device Ergonomic Fit: Mobile Portrait, Mobile Landscape, Tablet & Desktop */
+@media (max-width: 767px) {
+  .corner-utilities {
+    gap: 4px;
+    right: 8px;
+    top: 8px;
+  }
+  .corner-util-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .stage-share-pill {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .stage-nav-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .note-edge-sticker.is-side-left,
+  .note-edge-sticker.is-side-right {
+    padding: 3px 6px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .book-bottom-dock {
+    max-width: calc(100vw - 20px);
+    padding: 5px 8px;
+  }
+}
+
+/* Warm Paper-Block Underlay inside Open Hardcover Backing (Eliminates ANY blue flash during rapid flips!) */
+.open-hardcover-backing::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 13px;
+  background: linear-gradient(
+    90deg,
+    #f2eee2 0%,
+    #ebe5d6 48.5%,
+    #d2cbb9 50%,
+    #ebe5d6 51.5%,
+    #f2eee2 100%
+  );
+  pointer-events: none;
+}
+
+
+/* ============================================================================
+ * 31. YS LOGO BLINKING AUDIO SIGNAL EQUALIZER BARS & LOCAL-ONLY DELETE BUTTON
+ * ========================================================================== */
+
+.ys-page-btn.is-playing,
+.cover-ys-badge.is-ys-playing {
+  animation: ysAudioBlink 1.15s ease-in-out infinite;
+  border-color: #66ffe6 !important;
+  box-shadow: 0 0 12px rgba(102, 255, 230, 0.55) !important;
+}
+
+@keyframes ysAudioBlink {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(102, 255, 230, 0.35);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(102, 255, 230, 0.85);
+    filter: brightness(1.18);
+  }
+}
+
+.ys-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  margin-left: 4px;
+}
+
+.ys-eq-bars.is-cover-eq {
+  height: 15px;
+  margin-left: 7px;
+}
+
+.ys-eq-bars i {
+  display: block;
+  width: 2.2px;
+  height: 4px;
+  border-radius: 2px;
+  background: #66ffe6;
+  animation: eqBounce 0.68s ease-in-out infinite;
+}
+
+.ys-eq-bars i:nth-child(2) {
+  animation-delay: 0.18s;
+  background: #ffd754;
+}
+
+.ys-eq-bars i:nth-child(3) {
+  animation-delay: 0.34s;
+  background: #ff65b8;
+}
+
+@keyframes eqBounce {
+  0%, 100% { height: 3px; }
+  50% { height: 11px; }
+}
+
+/* Track Row with Delete Button ONLY for User Local Tracks */
+.adp-track-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.adp-track-row:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.adp-track-row.is-current {
+  background: rgba(112, 242, 217, 0.14);
+  border-color: rgba(112, 242, 217, 0.45);
+}
+
+.adp-track-row .adp-track-item {
+  background: transparent;
+  border: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.adp-del-btn {
+  border: none;
+  background: rgba(255, 92, 92, 0.16);
+  color: #ff9c9c;
+  width: 26px;
+  height: 26px;
+  margin-right: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.adp-del-btn:hover {
+  background: rgba(255, 92, 92, 0.34);
+  color: #ffffff;
+}

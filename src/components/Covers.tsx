@@ -46,9 +46,15 @@ interface MorphDot {
 
 interface FrontCoverProps {
   showClosedStickers?: boolean;
+  isAudioPlaying?: boolean;
+  onToggleMeditation?: () => void;
 }
 
-export const FrontCover: React.FC<FrontCoverProps> = React.memo(({ showClosedStickers = true }) => {
+export const FrontCover: React.FC<FrontCoverProps> = React.memo(({
+  showClosedStickers = true,
+  isAudioPlaying = false,
+  onToggleMeditation,
+}) => {
   const [isMorphY, setIsMorphY] = useState(false);
 
   const dots = useMemo<MorphDot[]>(() => {
@@ -226,7 +232,18 @@ export const FrontCover: React.FC<FrontCoverProps> = React.memo(({ showClosedSti
             <span className="cover-author-name">YOGENDRA</span>
           </div>
 
-          <div className="cover-ys-badge" aria-label="YS Colourful Logo">
+          <button
+            type="button"
+            className={`cover-ys-badge is-ys-clickable ${isAudioPlaying ? 'is-ys-playing' : ''}`}
+            data-interactive="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              if (onToggleMeditation) onToggleMeditation();
+            }}
+            aria-label="YS Colourful Logo — Click for Audio Library"
+            title="Click YS Logo to open Audio Library"
+          >
             <svg
               className="cover-ys-svg"
               viewBox="0 0 92 48"
@@ -263,7 +280,14 @@ export const FrontCover: React.FC<FrontCoverProps> = React.memo(({ showClosedSti
                 fill="url(#ysGradSBot)"
               />
             </svg>
-          </div>
+            {isAudioPlaying && (
+              <span className="ys-eq-bars is-cover-eq" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </div>

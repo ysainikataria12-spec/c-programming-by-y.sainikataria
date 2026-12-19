@@ -1,10 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Bookmark,
+  Box,
   ChevronLeft,
   ChevronRight,
+  Moon,
+  Music,
   RotateCcw,
   Share2,
+  SlidersHorizontal,
+  Sun,
   Volume2,
   VolumeX,
   ZoomIn,
@@ -12,13 +18,17 @@ import {
 } from 'lucide-react';
 import { BackCover, FrontCover } from './Covers';
 import { FinaleIndexPage, NotePage } from './NotePages';
+import { AudioPlayerDrawer } from './AudioPlayerDrawer';
 import {
   CHAPTERS,
   TOTAL_PDF_PAGES,
   TOTAL_SPREADS,
   getChapterForPage,
 } from '../data/notesCatalog';
-import { soundEngine } from '../utils/soundEngine';
+import {
+  soundEngine,
+  type MeditationMode,
+} from '../utils/soundEngine';
 
 const TOTAL_LEAVES = TOTAL_SPREADS; // 44 physical leaves (0..43)
 const PAGE_W = 408;
@@ -62,8 +72,9 @@ function computeResponsiveFit(
   const neededH = 590;
   const scale = Math.min(availW / neededW, availH / neededH);
 
+  // Supports 1080p, 1440p, 4K (3840x2160) and 8K (7680x4320) pixel-to-pixel scaling!
   return {
-    scale: Math.max(0.45, Math.min(3.4, scale)),
+    scale: Math.max(0.45, Math.min(6.5, scale)),
     offsetY: -18,
   };
 }
@@ -78,22 +89,54 @@ function clampPan(panX: number, panY: number, zoom: number): { x: number; y: num
   };
 }
 
-export const PassportBook3D: React.FC = () => {
-  const [currentSpread, setCurrentSpread] = useState<number>(0);
+interface PassportBook3DProps {
+  onSpreadChange?: (spread: number) => void;
+}
+
+const READER_STORAGE_KEY = 'ys_c_book_reader_state_v1';
+
+interface PersistedReaderState {
+  spread: number;
+  fontScale: number;
+  brightness: number;
+  darkTheme: boolean;
+  bookmarks: number[];
+}
+
+function loadReaderState(): PersistedReaderState {
+  try {
+    const raw = JSON.parse(localStorage.getItem(READER_STORAGE_KEY) || '{}') as Partial<PersistedReaderState>;
+    return {
+      spread: typeof raw.spread === 'number' ? Math.max(0, Math.min(TOTAL_LEAVES, raw.spread)) : 0,
+      fontScale: typeof raw.fontScale === 'number' ? Math.max(0.85, Math.min(1.35, raw.fontScale)) : 1,
+      brightness: typeof raw.brightness === 'number' ? Math.max(0.7, Math.min(1.12, raw.brightness)) : 1,
+      darkTheme: Boolean(raw.darkTheme),
+      bookmarks: Array.isArray(raw.bookmarks) ? raw.bookmarks.filter((n) => typeof n === 'number') : [],
+    };
+  } catch {
+    return { spread: 0, fontScale: 1, brightness: 1, darkTheme: false, bookmarks: [] };
+  }
+}
+
+export const PassportBook3D: React.FC<PassportBook3DProps> = ({ onSpreadChange }) => {
+  const initialReader = useMemo(() => loadReaderState(), []);
+  const [currentSpread, setCurrentSpread] = useState<number>(initialReader.spread);
   const [isFlapOpen, setIsFlapOpen] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
+  const [meditationMode, setMeditationMode] = useState<MeditationMode>('off');
+  const [audioDrawerOpen, setAudioDrawerOpen] = useState<boolean>(false);
+  const [nowPlayingLabel, setNowPlayingLabel] = useState<string | null>(null);
+  const [readerMenuOpen, setReaderMenuOpen] = useState<boolean>(false);
+  const [fontScale, setFontScale] = useState<number>(initialReader.fontScale);
+  const [brightness, setBrightness] = useState<number>(initialReader.brightness);
+  const [darkTheme, setDarkTheme] = useState<boolean>(initialReader.darkTheme);
+  const [bookmarks, setBookmarks] = useState<number[]>(initialReader.bookmarks);
   const [isViewModified, setIsViewModified] = useState<boolean>(false);
   const [isZoomedIn, setIsZoomedIn] = useState<boolean>(false);
-  const [zoomShortcutTip, setZoomShortcutTip] = useState<string | null>(null);
+  const [force3DOrbit, setForce3DOrbit] = useState<boolean>(false);
+  const force3DOrbitRef = useRef<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const zoomTipTimerRef = useRef<number | null>(null);
-
-  const showZoomShortcutTemp = useCallback(() => {
-    setZoomShortcutTip('Shortcut: Ctrl + Plus (+) Zoom In  ·  Ctrl + Minus (-) Zoom Out  ·  Ctrl + 0 Reset');
-    if (zoomTipTimerRef.current !== null) window.clearTimeout(zoomTipTimerRef.current);
-    zoomTipTimerRef.current = window.setTimeout(() => setZoomShortcutTip(null), 5000);
-  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -102,6 +145,7 @@ export const PassportBook3D: React.FC = () => {
   }, []);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const perspectiveRef = useRef<HTMLDivElement | null>(null);
   const bookRigRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement | null>(null);
   const leafRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -129,11 +173,11 @@ export const PassportBook3D: React.FC = () => {
     targetVpScale: initialFit.scale,
     vpOffsetY: initialFit.offsetY,
     targetVpOffsetY: initialFit.offsetY,
-    shiftX: -PAGE_W / 2,
-    targetShiftX: -PAGE_W / 2,
-    leafAngles: Array.from({ length: TOTAL_LEAVES }, () => 0),
+    shiftX: initialReader.spread === 0 ? -PAGE_W / 2 : initialReader.spread === TOTAL_LEAVES ? PAGE_W / 2 : 0,
+    targetShiftX: initialReader.spread === 0 ? -PAGE_W / 2 : initialReader.spread === TOTAL_LEAVES ? PAGE_W / 2 : 0,
+    leafAngles: Array.from({ length: TOTAL_LEAVES }, (_, i): number => (i < initialReader.spread ? -180 : 0)),
     leafVels: Array.from({ length: TOTAL_LEAVES }, () => 0),
-    targetSpread: 0,
+    targetSpread: initialReader.spread,
   });
 
   const pointerStateRef = useRef<{
@@ -145,9 +189,12 @@ export const PassportBook3D: React.FC = () => {
     lastY: number;
     lastTime: number;
     isDragging: boolean;
-    mode: 'orbit' | 'pan';
+    mode: 'orbit' | 'pan' | 'scroll';
+    scrollTarget: HTMLElement | null;
     initialPinchDist: number | null;
     initialZoom: number;
+    lastMidX: number | null;
+    lastMidY: number | null;
   }>({
     activePointers: new Map(),
     primaryId: null,
@@ -158,13 +205,16 @@ export const PassportBook3D: React.FC = () => {
     lastTime: 0,
     isDragging: false,
     mode: 'orbit',
+    scrollTarget: null,
     initialPinchDist: null,
     initialZoom: 1,
+    lastMidX: null,
+    lastMidY: null,
   });
 
   const suppressClickRef = useRef<boolean>(false);
   const foldTimerRef = useRef<number | null>(null);
-  const currentSpreadRef = useRef<number>(0);
+  const currentSpreadRef = useRef<number>(initialReader.spread);
   const isFlapOpenRef = useRef<boolean>(false);
   const lastModifiedRef = useRef<boolean>(false);
   const lastZoomedRef = useRef<boolean>(false);
@@ -172,6 +222,10 @@ export const PassportBook3D: React.FC = () => {
   useEffect(() => {
     isFlapOpenRef.current = isFlapOpen;
   }, [isFlapOpen]);
+
+  useEffect(() => {
+    force3DOrbitRef.current = force3DOrbit;
+  }, [force3DOrbit]);
 
   // Responsive stage fit calculation
   useEffect(() => {
@@ -189,6 +243,51 @@ export const PassportBook3D: React.FC = () => {
     window.addEventListener('resize', computeScale);
     return () => window.removeEventListener('resize', computeScale);
   }, [currentSpread, isFlapOpen]);
+
+  // Persist reading position, font size, brightness, theme & bookmarks across page refresh!
+  useEffect(() => {
+    try {
+      const payload: PersistedReaderState = {
+        spread: currentSpread,
+        fontScale,
+        brightness,
+        darkTheme,
+        bookmarks,
+      };
+      localStorage.setItem(READER_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [currentSpread, fontScale, brightness, darkTheme, bookmarks]);
+
+  // Notify parent stage when spread changes so plant & wildlife shadows shift organically!
+  useEffect(() => {
+    if (onSpreadChange) onSpreadChange(currentSpread);
+  }, [currentSpread, onSpreadChange]);
+
+  // Clicking ANY colourful YS logo opens the Google Drive & Local Audio Player Drawer!
+  const handleToggleMeditation = useCallback(() => {
+    soundEngine.unlock();
+    setAudioDrawerOpen((prev) => !prev);
+  }, []);
+
+  const handlePlayingStateChange = useCallback((label: string | null) => {
+    setNowPlayingLabel(label);
+  }, []);
+
+  const toggleBookmarkCurrent = () => {
+    if (currentSpread === 0 || currentSpread === TOTAL_LEAVES) return;
+    soundEngine.unlock();
+    soundEngine.playStickerTap();
+    setBookmarks((prev) => {
+      if (prev.includes(currentSpread)) {
+        showToast(`Bookmark removed (Spread ${currentSpread})`);
+        return prev.filter((s) => s !== currentSpread);
+      }
+      showToast(`Bookmarked P. ${currentSpread * 2 - 1}–${Math.min(TOTAL_PDF_PAGES, currentSpread * 2)}`);
+      return [...prev, currentSpread].sort((a, b) => a - b);
+    });
+  };
 
   // Update spine centering X & strictly enforce front-only 3D cone when book is OPEN!
   useEffect(() => {
@@ -269,7 +368,7 @@ export const PassportBook3D: React.FC = () => {
       isFlapOpenRef.current = false;
       setIsFlapOpen(false);
       soundEngine.playPaperCrease(false);
-      foldTimerRef.current = window.setTimeout(commitTurn, 95);
+      foldTimerRef.current = window.setTimeout(commitTurn, 110);
       return;
     }
 
@@ -304,10 +403,10 @@ export const PassportBook3D: React.FC = () => {
         p.targetPanY = 0;
       } else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+' || e.code === 'NumpadAdd')) {
         e.preventDefault();
-        physicsRef.current.targetZoom = Math.min(3.2, physicsRef.current.targetZoom + 0.3);
+        physicsRef.current.targetZoom = Math.min(3.2, Math.round((physicsRef.current.targetZoom + 0.05) * 100) / 100);
       } else if ((e.ctrlKey || e.metaKey) && (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract')) {
         e.preventDefault();
-        const nextZ = Math.max(0.65, physicsRef.current.targetZoom - 0.3);
+        const nextZ = Math.max(0.65, Math.round((physicsRef.current.targetZoom - 0.05) * 100) / 100);
         physicsRef.current.targetZoom = nextZ;
         const clamped = clampPan(physicsRef.current.targetPanX, physicsRef.current.targetPanY, nextZ);
         physicsRef.current.targetPanX = clamped.x;
@@ -319,9 +418,9 @@ export const PassportBook3D: React.FC = () => {
         p.targetPanX = 0;
         p.targetPanY = 0;
       } else if (e.key === '=' || e.key === '+') {
-        physicsRef.current.targetZoom = Math.min(3.2, physicsRef.current.targetZoom + 0.25);
+        physicsRef.current.targetZoom = Math.min(3.2, Math.round((physicsRef.current.targetZoom + 0.05) * 100) / 100);
       } else if (e.key === '-' || e.key === '_') {
-        const nextZ = Math.max(0.65, physicsRef.current.targetZoom - 0.25);
+        const nextZ = Math.max(0.65, Math.round((physicsRef.current.targetZoom - 0.05) * 100) / 100);
         physicsRef.current.targetZoom = nextZ;
         const clamped = clampPan(physicsRef.current.targetPanX, physicsRef.current.targetPanY, nextZ);
         physicsRef.current.targetPanX = clamped.x;
@@ -344,6 +443,7 @@ export const PassportBook3D: React.FC = () => {
     let lastTs = performance.now();
 
     let prevRigTransform = '';
+    let prevPerspMode = '';
     let prevFoilKey = '';
     let prevShadowTransform = '';
 
@@ -411,9 +511,9 @@ export const PassportBook3D: React.FC = () => {
         setIsZoomedIn(zoomedNow);
       }
 
-      // 3. Fast, snappy critically-damped page turn (~165ms)
-      const stiffness = 560;
-      const damping = 46;
+      // 3. Previous silky critically-damped page turn (~195ms smooth natural glide!)
+      const stiffness = 460;
+      const damping = 41;
 
       for (let i = 0; i < TOTAL_LEAVES; i++) {
         const goal = i < p.targetSpread ? -180 : 0;
@@ -424,7 +524,7 @@ export const PassportBook3D: React.FC = () => {
         p.leafVels[i] += accel * dt;
         p.leafAngles[i] += p.leafVels[i] * dt;
 
-        if (Math.abs(goal - p.leafAngles[i]) < 0.25 && Math.abs(p.leafVels[i]) < 1.5) {
+        if (Math.abs(goal - p.leafAngles[i]) < 0.2 && Math.abs(p.leafVels[i]) < 1.2) {
           p.leafAngles[i] = goal;
           p.leafVels[i] = 0;
         }
@@ -446,19 +546,40 @@ export const PassportBook3D: React.FC = () => {
         }
       }
 
-      // 4. Dirty-checked DOM writes on rig (including panX, panY) & shadow
+      // Detect if ANY leaf is currently mid-flip so we know when the book is 100% flat & at rest
+      let anyLeafAnimating = false;
+      for (let i = 0; i < TOTAL_LEAVES; i++) {
+        const a = p.leafAngles[i];
+        if (a < -0.15 && a > -179.85) {
+          anyLeafAnimating = true;
+          break;
+        }
+      }
+
+      // 4. ZERO-LAYOUT-THRASH GPU ENGINE (Eliminates zoom<->scale re-layout lag during flips!):
+      // Keeps pure GPU transform at all times; disables perspective when flat & at rest for crisp text!
       const totalScale = p.vpScale * p.zoom;
+      const isFlat = Math.abs(p.rotX) < 0.02 && Math.abs(p.rotY) < 0.02;
+      const useCrispFlatMode = isFlat && !anyLeafAnimating;
+
+      if (perspectiveRef.current) {
+        const nextPersp = useCrispFlatMode ? 'none' : '';
+        if (nextPersp !== prevPerspMode) {
+          prevPerspMode = nextPersp;
+          perspectiveRef.current.style.perspective = nextPersp;
+        }
+      }
+
       if (bookRigRef.current) {
-        const isFlat = Math.abs(p.rotX) < 0.02 && Math.abs(p.rotY) < 0.02;
         const scalePart = Math.abs(totalScale - 1) < 0.002 ? '' : ` scale(${totalScale.toFixed(4)})`;
         const rotPart = isFlat
           ? ''
           : ` rotateX(${p.rotX.toFixed(2)}deg) rotateY(${p.rotY.toFixed(2)}deg)`;
-        const rigX = p.shiftX * totalScale + p.panX;
-        const rigY = p.vpOffsetY + p.panY;
-        const nextRigTransform = `translate3d(${rigX.toFixed(2)}px, ${rigY.toFixed(
-          2
-        )}px, 0px)${scalePart}${rotPart}`;
+        const rawX = p.shiftX * totalScale + p.panX;
+        const rawY = p.vpOffsetY + p.panY;
+        const rigX = isFlat ? Math.round(rawX) : +rawX.toFixed(2);
+        const rigY = isFlat ? Math.round(rawY) : +rawY.toFixed(2);
+        const nextRigTransform = `translate3d(${rigX}px, ${rigY}px, 0px)${scalePart}${rotPart}`;
         if (nextRigTransform !== prevRigTransform) {
           prevRigTransform = nextRigTransform;
           bookRigRef.current.style.transform = nextRigTransform;
@@ -514,12 +635,27 @@ export const PassportBook3D: React.FC = () => {
         const isFlatLeft = angle <= -179.85;
         const isFlatRight = angle >= -0.15;
 
+        // STRICT ANTI-FLICKER GUARD:
+        // When CLOSED (Front or Back cover), keep BOTH covers visible so 360° 3D rotation
+        // always reveals the Back Cover from Front and the Front Cover from Back!
+        // When OPEN (interior spreads), strictly hide buried outer covers so they NEVER flicker!
+        const isBuriedFrontCover = !isClosedBook && i === 0 && p.targetSpread >= 2 && isFlatLeft;
+        const isBuriedBackCover =
+          !isClosedBook && i === TOTAL_LEAVES - 1 && p.targetSpread <= TOTAL_LEAVES - 2 && isFlatRight;
+
         const isOuterCoverWhenClosed = isClosedBook && (i === 0 || i === TOTAL_LEAVES - 1);
+        // Always keep BOTH the target spread's left & right leaves AND the current flat top leaves visible
+        // so the underlying page is ALREADY painted before frame 1 of any flip (ZERO blue flash!)
+        const isTargetNeighbor =
+          !isClosedBook && (i === p.targetSpread || i === p.targetSpread - 1);
         const isVisible =
-          isOuterCoverWhenClosed ||
-          (!isFlatLeft && !isFlatRight) ||
-          (isFlatLeft && i === topLeftFlatIdx) ||
-          (isFlatRight && i === topRightFlatIdx);
+          !isBuriedFrontCover &&
+          !isBuriedBackCover &&
+          (isOuterCoverWhenClosed ||
+            isTargetNeighbor ||
+            (!isFlatLeft && !isFlatRight) ||
+            (isFlatLeft && i === topLeftFlatIdx) ||
+            (isFlatRight && i === topRightFlatIdx));
 
         const nextVis = isVisible ? 'visible' : 'hidden';
         if (nextVis !== el.dataset.vis) {
@@ -529,9 +665,9 @@ export const PassportBook3D: React.FC = () => {
 
         const zRight = ((TOTAL_LEAVES - 1 - i) / (TOTAL_LEAVES - 1)) * BOOK_THICKNESS_PX;
         const zLeft = (i / (TOTAL_LEAVES - 1)) * BOOK_THICKNESS_PX;
+        const isAnimating = !isFlatLeft && !isFlatRight;
         const worldZ = (1 - t) * zRight + t * zLeft;
 
-        const isAnimating = !isFlatLeft && !isFlatRight;
         let zIdx: number;
         if (isAnimating) {
           const apexScore = Math.round((1 - Math.abs(0.5 - t) * 2) * 20);
@@ -548,7 +684,11 @@ export const PassportBook3D: React.FC = () => {
           el.style.zIndex = nextZ;
         }
 
-        const nextT = `translate3d(0px, 0px, ${worldZ.toFixed(2)}px) rotateY(${angle.toFixed(2)}deg)`;
+        const nextT = useCrispFlatMode
+          ? isFlatLeft
+            ? 'rotateY(-180deg)'
+            : 'none'
+          : `translate3d(0px, 0px, ${worldZ.toFixed(2)}px) rotateY(${angle.toFixed(2)}deg)`;
         if (nextT !== el.dataset.t) {
           el.dataset.t = nextT;
           el.style.transform = nextT;
@@ -574,7 +714,9 @@ export const PassportBook3D: React.FC = () => {
       (e.target as HTMLElement).closest('.corner-utilities') ||
       (e.target as HTMLElement).closest('.stage-nav-arrow') ||
       (e.target as HTMLElement).closest('.stage-top-back') ||
-      (e.target as HTMLElement).closest('.book-bottom-dock')
+      (e.target as HTMLElement).closest('.book-bottom-dock') ||
+      (e.target as HTMLElement).closest('.audio-drawer-panel') ||
+      (e.target as HTMLElement).closest('.reader-settings-panel')
     ) {
       return;
     }
@@ -590,14 +732,46 @@ export const PassportBook3D: React.FC = () => {
       ptr.lastY = e.clientY;
       ptr.lastTime = performance.now();
       ptr.isDragging = false;
-      // When zoomed in (> 1.04x), dragging glides directly to any specific part/area of the page!
-      ptr.mode = physicsRef.current.targetZoom > 1.04 && !e.shiftKey ? 'pan' : 'orbit';
+      ptr.scrollTarget = null;
+
+      // Mobile / Touch 1-finger rule: inside a scrollable page (.rt-body), 1 finger scrolls the page!
+      if (e.pointerType === 'touch') {
+        const target = e.target as HTMLElement;
+        let scrollEl = target.closest('.rt-body') as HTMLElement | null;
+        if (!scrollEl && stageRef.current) {
+          const bodies = stageRef.current.querySelectorAll('.leaf-face.is-active-face .rt-body');
+          for (let i = 0; i < bodies.length; i++) {
+            const r = bodies[i].getBoundingClientRect();
+            if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+              scrollEl = bodies[i] as HTMLElement;
+              break;
+            }
+          }
+        }
+        if (force3DOrbitRef.current) {
+          ptr.mode = 'orbit';
+        } else if (physicsRef.current.targetZoom > 1.04) {
+          ptr.mode = 'pan';
+        } else if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight + 4) {
+          ptr.mode = 'scroll';
+          ptr.scrollTarget = scrollEl;
+        } else {
+          ptr.mode = 'orbit';
+        }
+      } else {
+        // Desktop mouse: 3D orbit ALWAYS works when 3D toggle is on, when zoomed out/normal, or Shift/Right-drag!
+        const wantsOrbit = force3DOrbitRef.current || e.shiftKey || e.button === 2 || physicsRef.current.targetZoom <= 1.04;
+        ptr.mode = wantsOrbit ? 'orbit' : 'pan';
+      }
+
       physicsRef.current.velX = 0;
       physicsRef.current.velY = 0;
     } else if (ptr.activePointers.size === 2) {
       const pts = Array.from(ptr.activePointers.values());
       ptr.initialPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       ptr.initialZoom = physicsRef.current.targetZoom;
+      ptr.lastMidX = (pts[0].x + pts[1].x) / 2;
+      ptr.lastMidY = (pts[0].y + pts[1].y) / 2;
       ptr.isDragging = true;
       suppressClickRef.current = true;
     }
@@ -608,16 +782,35 @@ export const PassportBook3D: React.FC = () => {
     if (!ptr.activePointers.has(e.pointerId)) return;
     ptr.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    // 2-finger pinch-to-zoom on mobile/tablet
+    // 2-finger gesture on Mobile/Tablet: Pinch-to-Zoom AND 2-Finger 3D View Orbit!
     if (ptr.activePointers.size === 2 && ptr.initialPinchDist) {
       const pts = Array.from(ptr.activePointers.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       const ratio = dist / Math.max(20, ptr.initialPinchDist);
       const nextZ = Math.max(0.65, Math.min(3.2, ptr.initialZoom * ratio));
-      physicsRef.current.targetZoom = nextZ;
-      const clamped = clampPan(physicsRef.current.targetPanX, physicsRef.current.targetPanY, nextZ);
-      physicsRef.current.targetPanX = clamped.x;
-      physicsRef.current.targetPanY = clamped.y;
+      const p = physicsRef.current;
+      p.targetZoom = nextZ;
+      const clamped = clampPan(p.targetPanX, p.targetPanY, nextZ);
+      p.targetPanX = clamped.x;
+      p.targetPanY = clamped.y;
+
+      // 2-finger midpoint drag rotates the 3D view smoothly!
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      if (ptr.lastMidX !== null && ptr.lastMidY !== null) {
+        const mdx = midX - ptr.lastMidX;
+        const mdy = midY - ptr.lastMidY;
+        const isOpenBook = p.targetSpread > 0 && p.targetSpread < TOTAL_LEAVES;
+        if (isOpenBook) {
+          p.targetRotY = Math.max(-OPEN_MAX_YAW, Math.min(OPEN_MAX_YAW, p.targetRotY + mdx * 0.42));
+          p.targetRotX = Math.max(-OPEN_MAX_PITCH, Math.min(OPEN_MAX_PITCH, p.targetRotX - mdy * 0.38));
+        } else {
+          p.targetRotY += mdx * 0.58;
+          p.targetRotX = Math.max(-75, Math.min(75, p.targetRotX - mdy * 0.5));
+        }
+      }
+      ptr.lastMidX = midX;
+      ptr.lastMidY = midY;
       return;
     }
 
@@ -644,8 +837,10 @@ export const PassportBook3D: React.FC = () => {
       const dy = e.clientY - ptr.lastY;
       const p = physicsRef.current;
 
-      if (ptr.mode === 'pan') {
-        // Direct mouse & touch panning to any specific area/section of the page!
+      if (ptr.mode === 'scroll' && ptr.scrollTarget) {
+        // 1-finger smooth vertical page scroll on touchscreens!
+        ptr.scrollTarget.scrollTop -= dy * 1.15;
+      } else if (ptr.mode === 'pan') {
         const nextPan = clampPan(p.targetPanX + dx, p.targetPanY + dy, p.targetZoom);
         p.targetPanX = nextPan.x;
         p.targetPanY = nextPan.y;
@@ -655,11 +850,9 @@ export const PassportBook3D: React.FC = () => {
         const pitchDelta = -dy * (isOpenBook ? 0.3 : 0.45);
 
         if (isOpenBook) {
-          // STRICTLY restrict 3D back view when book is open!
           p.targetRotY = Math.max(-OPEN_MAX_YAW, Math.min(OPEN_MAX_YAW, p.targetRotY + yawDelta));
           p.targetRotX = Math.max(-OPEN_MAX_PITCH, Math.min(OPEN_MAX_PITCH, p.targetRotX + pitchDelta));
         } else {
-          // Full 360° any-corner inspection when book is closed!
           p.targetRotY += yawDelta;
           p.targetRotX = Math.max(-75, Math.min(75, p.targetRotX + pitchDelta));
         }
@@ -688,6 +881,8 @@ export const PassportBook3D: React.FC = () => {
 
     if (ptr.activePointers.size < 2) {
       ptr.initialPinchDist = null;
+      ptr.lastMidX = null;
+      ptr.lastMidY = null;
     }
 
     if (ptr.activePointers.size === 0) {
@@ -764,9 +959,8 @@ export const PassportBook3D: React.FC = () => {
   const adjustZoom = (delta: number) => {
     soundEngine.unlock();
     soundEngine.playStickerTap();
-    showZoomShortcutTemp();
     const p = physicsRef.current;
-    const nextZoom = Math.max(0.65, Math.min(3.2, p.targetZoom + delta));
+    const nextZoom = Math.max(0.65, Math.min(3.2, Math.round((p.targetZoom + delta) * 100) / 100));
     p.targetZoom = nextZoom;
     const clamped = clampPan(p.targetPanX, p.targetPanY, nextZoom);
     p.targetPanX = clamped.x;
@@ -828,6 +1022,7 @@ export const PassportBook3D: React.FC = () => {
     }
   };
 
+  // Low-RAM 4-leaf window: keeps both uncovered left & right neighbor pages pre-mounted (ZERO blue flash!)
   const mountedLeafIndices = useMemo(() => {
     const set = new Set<number>();
     const isClosed = currentSpread === 0 || currentSpread === TOTAL_LEAVES;
@@ -835,7 +1030,7 @@ export const PassportBook3D: React.FC = () => {
       set.add(0);
       set.add(TOTAL_LEAVES - 1);
     }
-    for (let i = currentSpread - 3; i <= currentSpread + 2; i++) {
+    for (let i = currentSpread - 2; i <= currentSpread + 1; i++) {
       if (i >= 0 && i < TOTAL_LEAVES) set.add(i);
     }
     return Array.from(set).sort((a, b) => a - b);
@@ -855,17 +1050,28 @@ export const PassportBook3D: React.FC = () => {
   const currentRightPage = isOpen && currentSpread * 2 <= TOTAL_PDF_PAGES ? currentSpread * 2 : 0;
   const activeChapter = isOpen ? getChapterForPage(currentLeftPage) : null;
 
+  const isAudioPlaying = Boolean(nowPlayingLabel) || meditationMode !== 'off';
+
   const renderLeafFaces = (idx: number) => {
     if (idx === 0) {
       return {
         isFrontCover: true,
         isBackCover: false,
-        front: <FrontCover showClosedStickers={currentSpread === 0} />,
+        front: (
+          <FrontCover
+            showClosedStickers={currentSpread === 0}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={handleToggleMeditation}
+          />
+        ),
         back: (
           <NotePage
             pageNum={1}
             side="left"
             isActiveSpread={currentSpread === 1}
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={handleToggleMeditation}
           />
         ),
       };
@@ -875,7 +1081,14 @@ export const PassportBook3D: React.FC = () => {
       return {
         isFrontCover: false,
         isBackCover: true,
-        front: <FinaleIndexPage onJumpSpread={goToSpread} />,
+        front: (
+          <FinaleIndexPage
+            onJumpSpread={goToSpread}
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={handleToggleMeditation}
+          />
+        ),
         back: <BackCover />,
       };
     }
@@ -894,9 +1107,17 @@ export const PassportBook3D: React.FC = () => {
             isActiveSpread={currentSpread === idx}
             isFlapOpen={isFlapOpen && currentSpread === idx}
             onToggleFlap={handleToggleFlap}
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={handleToggleMeditation}
           />
         ) : (
-          <FinaleIndexPage onJumpSpread={goToSpread} />
+          <FinaleIndexPage
+            onJumpSpread={goToSpread}
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={handleToggleMeditation}
+          />
         ),
       back:
         backPageNum <= TOTAL_PDF_PAGES ? (
@@ -904,9 +1125,17 @@ export const PassportBook3D: React.FC = () => {
             pageNum={backPageNum}
             side="left"
             isActiveSpread={currentSpread === idx + 1}
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={handleToggleMeditation}
           />
         ) : (
-          <FinaleIndexPage onJumpSpread={goToSpread} />
+          <FinaleIndexPage
+            onJumpSpread={goToSpread}
+            meditationMode={meditationMode}
+            isAudioPlaying={isAudioPlaying}
+            onToggleMeditation={handleToggleMeditation}
+          />
         ),
     };
   };
@@ -923,7 +1152,15 @@ export const PassportBook3D: React.FC = () => {
   return (
     <div
       ref={stageRef}
-      className={`passport-stage-interactive ${isZoomedIn ? 'is-pan-mode' : ''}`}
+      className={`passport-stage-interactive ${isZoomedIn ? 'is-pan-mode' : ''} ${
+        darkTheme ? 'is-dark-reader' : ''
+      }`}
+      style={
+        {
+          '--reader-font-scale': String(fontScale),
+          filter: Math.abs(brightness - 1) > 0.01 ? `brightness(${brightness.toFixed(2)})` : undefined,
+        } as React.CSSProperties
+      }
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUpOrCancel}
@@ -935,32 +1172,72 @@ export const PassportBook3D: React.FC = () => {
       <div className="viewport-scaler">
         <div ref={shadowRef} className="book-ground-shadow" aria-hidden="true" />
 
-        <div className="book-perspective-scene">
+        <div ref={perspectiveRef} className="book-perspective-scene">
           <div ref={bookRigRef} className="book-3d-rig">
             {isOpen && <div className="open-hardcover-backing" aria-hidden="true" />}
 
+            {/* Flush-Merged Full-Grain Leather Spine Strip (Exact 0px joint — ZERO white space between covers!) */}
             <div
-              className="book-leather-spine is-thick-spine"
+              className={`book-leather-spine is-thick-spine ${isOpen ? 'is-open-spine' : 'is-closed-spine'}`}
               style={{
-                width: `${BOOK_THICKNESS_PX + 8}px`,
-                left: `${-(BOOK_THICKNESS_PX + 8) / 2}px`,
-                transform: `translate3d(0px, 0px, ${(BOOK_THICKNESS_PX / 2).toFixed(
-                  1
-                )}px) rotateY(-90deg)`,
+                width: `${BOOK_THICKNESS_PX + 2}px`,
+                left: `${-(BOOK_THICKNESS_PX + 2) / 2}px`,
+                transform: isClosedFront
+                  ? `translate3d(0px, 0px, ${(BOOK_THICKNESS_PX / 2).toFixed(1)}px) rotateY(-90deg)`
+                  : isClosedBack
+                  ? `translate3d(0px, 0px, ${(BOOK_THICKNESS_PX / 2).toFixed(1)}px) rotateY(90deg)`
+                  : `translate3d(0px, 0px, -2.5px)`,
               }}
               aria-hidden="true"
             >
-              <div className="spine-foil-mark">C PROGRAMMING · {TOTAL_PDF_PAGES} PAGES · YS</div>
+              <div className="spine-leather-ribs" />
+              <div className="spine-content-stack">
+                {/* Colourful YS Vector Logo on the Leather Spine Strip */}
+                <svg className="spine-ys-logo" viewBox="0 0 92 48" fill="none">
+                  <defs>
+                    <linearGradient id="spYsY" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#2df0d0" />
+                      <stop offset="50%" stopColor="#4c8eff" />
+                      <stop offset="100%" stopColor="#945eff" />
+                    </linearGradient>
+                    <linearGradient id="spYsST" x1="46" y1="4" x2="88" y2="26" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#5a8cff" />
+                      <stop offset="55%" stopColor="#b05eff" />
+                      <stop offset="100%" stopColor="#ff65b8" />
+                    </linearGradient>
+                    <linearGradient id="spYsSB" x1="46" y1="22" x2="88" y2="44" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#3ce4a8" />
+                      <stop offset="52%" stopColor="#ffd754" />
+                      <stop offset="100%" stopColor="#ff6e5c" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M9 5 H17.5 C20.2 5 22.2 6.8 23.8 9.6 L28 17.5 L32.2 9.6 C33.8 6.8 35.8 5 38.5 5 H43 C45.2 5 46.5 7.4 45.3 9.4 L33.2 28.4 V39.5 C33.2 41.4 31.6 43 29.7 43 H26.3 C24.4 43 22.8 41.4 22.8 39.5 V28.4 L10.7 9.4 C9.5 7.4 10.8 5 13 5 Z"
+                    fill="url(#spYsY)"
+                  />
+                  <path
+                    d="M54 5 H81.5 C85.4 5 87.2 9.9 83.8 12.1 L58.8 25 C53.6 27.6 49 24.3 49 18.8 V10 C49 7.2 51.2 5 54 5 Z"
+                    fill="url(#spYsST)"
+                  />
+                  <path
+                    d="M80 43 H52.5 C48.6 43 46.8 38.1 50.2 35.9 L75.2 23 C80.4 20.4 85 23.7 85 29.2 V38 C85 40.8 82.8 43 80 43 Z"
+                    fill="url(#spYsSB)"
+                  />
+                </svg>
+                <div className="spine-foil-mark">C PROGRAMMING</div>
+                <div className="spine-author-mark">AUTHOR · YOGENDRA</div>
+              </div>
             </div>
 
+            {/* Closed-Book Thick Multi-Layer Paper Block (Cleanly inset inside leather covers — ZERO bleed!) */}
             {isClosedFront && (
               <>
                 <div
                   className="paper-stack-thickness closed-fore-edge"
                   style={{
                     height: `${PAGE_H - 12}px`,
-                    width: `${BOOK_THICKNESS_PX}px`,
-                    transform: `translate3d(${PAGE_W - 2}px, ${-PAGE_H / 2 + 6}px, ${BOOK_THICKNESS_PX}px) rotateY(90deg)`,
+                    width: `${BOOK_THICKNESS_PX - 2}px`,
+                    transform: `translate3d(${PAGE_W - 4}px, ${-PAGE_H / 2 + 6}px, ${BOOK_THICKNESS_PX - 1}px) rotateY(90deg)`,
                   }}
                   aria-hidden="true"
                 />
@@ -968,8 +1245,8 @@ export const PassportBook3D: React.FC = () => {
                   className="paper-stack-thickness closed-top-edge"
                   style={{
                     width: `${PAGE_W - 8}px`,
-                    height: `${BOOK_THICKNESS_PX}px`,
-                    transform: `translate3d(2px, ${-PAGE_H / 2 + 2}px, ${BOOK_THICKNESS_PX}px) rotateX(-90deg)`,
+                    height: `${BOOK_THICKNESS_PX - 2}px`,
+                    transform: `translate3d(2px, ${-PAGE_H / 2 + 3}px, ${BOOK_THICKNESS_PX - 1}px) rotateX(-90deg)`,
                   }}
                   aria-hidden="true"
                 />
@@ -977,8 +1254,40 @@ export const PassportBook3D: React.FC = () => {
                   className="paper-stack-thickness closed-bottom-edge"
                   style={{
                     width: `${PAGE_W - 8}px`,
-                    height: `${BOOK_THICKNESS_PX}px`,
-                    transform: `translate3d(2px, ${PAGE_H / 2 - 2}px, 0px) rotateX(90deg)`,
+                    height: `${BOOK_THICKNESS_PX - 2}px`,
+                    transform: `translate3d(2px, ${PAGE_H / 2 - 3}px, 1px) rotateX(90deg)`,
+                  }}
+                  aria-hidden="true"
+                />
+              </>
+            )}
+
+            {isClosedBack && (
+              <>
+                <div
+                  className="paper-stack-thickness closed-fore-edge"
+                  style={{
+                    height: `${PAGE_H - 12}px`,
+                    width: `${BOOK_THICKNESS_PX - 2}px`,
+                    transform: `translate3d(${-PAGE_W + 4}px, ${-PAGE_H / 2 + 6}px, ${BOOK_THICKNESS_PX - 1}px) rotateY(90deg)`,
+                  }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="paper-stack-thickness closed-top-edge"
+                  style={{
+                    width: `${PAGE_W - 8}px`,
+                    height: `${BOOK_THICKNESS_PX - 2}px`,
+                    transform: `translate3d(${-PAGE_W + 6}px, ${-PAGE_H / 2 + 3}px, ${BOOK_THICKNESS_PX - 1}px) rotateX(-90deg)`,
+                  }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="paper-stack-thickness closed-bottom-edge"
+                  style={{
+                    width: `${PAGE_W - 8}px`,
+                    height: `${BOOK_THICKNESS_PX - 2}px`,
+                    transform: `translate3d(${-PAGE_W + 6}px, ${PAGE_H / 2 - 3}px, 1px) rotateX(90deg)`,
                   }}
                   aria-hidden="true"
                 />
@@ -1074,14 +1383,33 @@ export const PassportBook3D: React.FC = () => {
                       {leaf.front}
                     </div>
 
-                    {/* Back Face (Left side; tapping turns backward UNLESS clicking interactive) */}
+                    {/* Back Face (Left side; tapping turns backward UNLESS clicking sticker/interactive) */}
                     <div
                       className={`leaf-face leaf-face-back ${
                         isTopLeftLeaf ? 'is-active-face' : 'is-inactive-face'
                       }`}
                       onClick={(e) => {
-                        if ((e.target as HTMLElement).closest('[data-interactive="true"]')) {
+                        const target = e.target as HTMLElement;
+                        if (target.closest('[data-interactive="true"]')) {
                           return;
+                        }
+                        // Screen-space safeguard so clicks on overhanging left-edge stickers NEVER turn pages
+                        const interactives = (e.currentTarget as HTMLElement).querySelectorAll(
+                          '[data-interactive="true"]'
+                        );
+                        for (let k = 0; k < interactives.length; k++) {
+                          const r = interactives[k].getBoundingClientRect();
+                          if (
+                            r.width > 0 &&
+                            r.height > 0 &&
+                            e.clientX >= r.left &&
+                            e.clientX <= r.right &&
+                            e.clientY >= r.top &&
+                            e.clientY <= r.bottom
+                          ) {
+                            (interactives[k] as HTMLElement).click();
+                            return;
+                          }
                         }
                         goToSpread(idx);
                       }}
@@ -1145,14 +1473,72 @@ export const PassportBook3D: React.FC = () => {
         </button>
       )}
 
-      {/* Top-Right Controls: Zoom Out / Zoom In / Reset View / Mute / Share */}
-      <div className="corner-utilities" aria-label="Zoom, View, and Audio Controls">
+      {/* Top-Right Controls: Music Library / Reader Settings / Bookmark / Zoom / Reset / Mute / Share */}
+      <div className="corner-utilities" aria-label="Audio, Reader Settings, Zoom, and Share Controls">
+        <button
+          type="button"
+          className={`corner-util-btn ${audioDrawerOpen || nowPlayingLabel ? 'is-active-util' : ''}`}
+          onClick={() => {
+            soundEngine.unlock();
+            setAudioDrawerOpen((prev) => !prev);
+            setReaderMenuOpen(false);
+          }}
+          aria-label="Open Google Drive & Local Music Player"
+          title="Google Drive & Local Music Library"
+        >
+          <Music size={15} />
+        </button>
+
+        <button
+          type="button"
+          className={`corner-util-btn ${readerMenuOpen ? 'is-active-util' : ''}`}
+          onClick={() => {
+            soundEngine.unlock();
+            setReaderMenuOpen((prev) => !prev);
+            setAudioDrawerOpen(false);
+          }}
+          aria-label="Open Reader Display Settings"
+          title="Reader Settings (Font Size, Dark Mode, Brightness, Bookmarks)"
+        >
+          <SlidersHorizontal size={15} />
+        </button>
+
+        {isOpen && (
+          <button
+            type="button"
+            className={`corner-util-btn ${bookmarks.includes(currentSpread) ? 'is-active-util' : ''}`}
+            onClick={toggleBookmarkCurrent}
+            aria-label="Bookmark current page"
+            title={bookmarks.includes(currentSpread) ? 'Remove Bookmark' : 'Bookmark This Page'}
+          >
+            <Bookmark size={15} fill={bookmarks.includes(currentSpread) ? 'currentColor' : 'none'} />
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`corner-util-btn ${force3DOrbit ? 'is-active-util' : ''}`}
+          onClick={() => {
+            soundEngine.unlock();
+            soundEngine.playStickerTap();
+            setForce3DOrbit((prev) => {
+              const next = !prev;
+              showToast(next ? '3D Orbit Mode ON (works at any zoom!)' : 'Auto Pan / 3D Mode');
+              return next;
+            });
+          }}
+          aria-label="Toggle 3D Orbit View at Any Zoom"
+          title="Toggle 3D View at Any Zoom (Zoomed In or Out)"
+        >
+          <Box size={15} />
+        </button>
+
         <button
           type="button"
           className="corner-util-btn"
-          onClick={() => adjustZoom(-0.3)}
-          aria-label="Zoom out"
-          title="Zoom Out (-)"
+          onClick={() => adjustZoom(-0.05)}
+          aria-label="Zoom out 5%"
+          title="Zoom Out -5% (Ctrl + -)"
         >
           <ZoomOut size={15} />
         </button>
@@ -1160,9 +1546,9 @@ export const PassportBook3D: React.FC = () => {
         <button
           type="button"
           className="corner-util-btn"
-          onClick={() => adjustZoom(0.35)}
-          aria-label="Zoom in"
-          title="Zoom In (+ / Scroll Wheel — drag to pan anywhere!)"
+          onClick={() => adjustZoom(0.05)}
+          aria-label="Zoom in 5%"
+          title="Zoom In +5% (Ctrl + +)"
         >
           <ZoomIn size={15} />
         </button>
@@ -1201,18 +1587,85 @@ export const PassportBook3D: React.FC = () => {
         </button>
       </div>
 
-      {/* Temporary 5-second Zoom Shortcut Key Hint (Shown ONLY when clicking Zoom buttons!) */}
-      {zoomShortcutTip && (
-        <div className="zoom-shortcut-toast" role="status" aria-live="polite">
-          {zoomShortcutTip}
-        </div>
-      )}
+      {/* Persistent Zero-Spotify Google Drive & Local Audio Library Drawer */}
+      <AudioPlayerDrawer
+        open={audioDrawerOpen}
+        onClose={() => setAudioDrawerOpen(false)}
+        meditationMode={meditationMode}
+        onSelectMeditation={setMeditationMode}
+        onPlayingStateChange={handlePlayingStateChange}
+      />
 
-      {/* Subtle Pan Mode Hint When Zoomed In */}
-      {isZoomedIn && !zoomShortcutTip && (
-        <div className="zoom-pan-hint" aria-live="polite">
-          Drag to move to any area of the page · Ctrl + 0 or R to reset
-        </div>
+      {/* Reader Settings Popover: Font Size, Light/Dark Theme, Brightness, Progress & Bookmarks */}
+      {readerMenuOpen && (
+        <aside
+          className="reader-settings-panel"
+          data-interactive="true"
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-label="Reader Settings"
+        >
+          <div className="rsp-head">
+            <span>Reader Settings</span>
+            <span className="rsp-progress">
+              {Math.round((currentSpread / TOTAL_LEAVES) * 100)}% Read
+            </span>
+          </div>
+
+          <div className="rsp-row">
+            <span>Font Size</span>
+            <div className="rsp-btn-group">
+              <button type="button" onClick={() => setFontScale((s) => Math.max(0.85, +(s - 0.1).toFixed(2)))}>A-</button>
+              <span>{Math.round(fontScale * 100)}%</span>
+              <button type="button" onClick={() => setFontScale((s) => Math.min(1.35, +(s + 0.1).toFixed(2)))}>A+</button>
+            </div>
+          </div>
+
+          <div className="rsp-row">
+            <span>Theme</span>
+            <button
+              type="button"
+              className="rsp-theme-btn"
+              onClick={() => setDarkTheme((d) => !d)}
+            >
+              {darkTheme ? <Moon size={13} /> : <Sun size={13} />}
+              <span>{darkTheme ? 'Dark Mode' : 'Light Paper'}</span>
+            </button>
+          </div>
+
+          <div className="rsp-row">
+            <span>Brightness</span>
+            <input
+              type="range"
+              min={0.72}
+              max={1.12}
+              step={0.02}
+              value={brightness}
+              onChange={(e) => setBrightness(Number(e.target.value))}
+              aria-label="Reading Brightness"
+            />
+          </div>
+
+          {bookmarks.length > 0 && (
+            <div className="rsp-bookmarks">
+              <div className="rsp-bm-title">Saved Bookmarks ({bookmarks.length})</div>
+              <div className="rsp-bm-list">
+                {bookmarks.map((sp) => (
+                  <button
+                    key={sp}
+                    type="button"
+                    onClick={() => {
+                      goToSpread(sp);
+                      setReaderMenuOpen(false);
+                    }}
+                  >
+                    P.{sp * 2 - 1}–{Math.min(TOTAL_PDF_PAGES, sp * 2)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
       )}
 
       {/* Bottom Compact Page Counter, Key Notes Toggle & Chapter Quick-Jump Dock */}
