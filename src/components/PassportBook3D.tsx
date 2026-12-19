@@ -265,7 +265,7 @@ export const PassportBook3D: React.FC<PassportBook3DProps> = ({ onSpreadChange }
     if (onSpreadChange) onSpreadChange(currentSpread);
   }, [currentSpread, onSpreadChange]);
 
-  // Clicking ANY colourful YS logo opens the Google Drive & Local Audio Player Drawer!
+  // Clicking ANY colourful YS logo opens the Built-in & Local Audio Player Drawer!
   const handleToggleMeditation = useCallback(() => {
     soundEngine.unlock();
     setAudioDrawerOpen((prev) => !prev);
@@ -1483,8 +1483,8 @@ export const PassportBook3D: React.FC<PassportBook3DProps> = ({ onSpreadChange }
             setAudioDrawerOpen((prev) => !prev);
             setReaderMenuOpen(false);
           }}
-          aria-label="Open Google Drive & Local Music Player"
-          title="Google Drive & Local Music Library"
+          aria-label="Open Music & Local Audio Player"
+          title="YS Audio Library & Local Music"
         >
           <Music size={15} />
         </button>
@@ -1587,7 +1587,7 @@ export const PassportBook3D: React.FC<PassportBook3DProps> = ({ onSpreadChange }
         </button>
       </div>
 
-      {/* Persistent Zero-Spotify Google Drive & Local Audio Library Drawer */}
+      {/* Persistent Built-in & Local Audio Library Drawer */}
       <AudioPlayerDrawer
         open={audioDrawerOpen}
         onClose={() => setAudioDrawerOpen(false)}

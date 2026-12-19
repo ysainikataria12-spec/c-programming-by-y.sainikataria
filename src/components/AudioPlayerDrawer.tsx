@@ -14,7 +14,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { DRIVE_SONG_LIBRARY, type AudioTrack } from '../data/driveSongs';
+import { PREINSTALLED_SONG_LIBRARY, type AudioTrack } from '../data/preinstalledSongs';
 import { MEDITATION_LABELS, soundEngine, type MeditationMode } from '../utils/soundEngine';
 
 const AUDIO_STORAGE_KEY = 'ys_c_book_audio_state_v1';
@@ -59,11 +59,11 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
   onSelectMeditation,
   onPlayingStateChange,
 }) => {
-  const [tracks, setTracks] = useState<AudioTrack[]>(DRIVE_SONG_LIBRARY);
+  const [tracks, setTracks] = useState<AudioTrack[]>(PREINSTALLED_SONG_LIBRARY);
   const [activeIndex, setActiveIndex] = useState<number>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(AUDIO_STORAGE_KEY) || '{}') as Partial<PersistedAudioState>;
-      const idx = DRIVE_SONG_LIBRARY.findIndex((t) => t.id === saved.trackId);
+      const idx = PREINSTALLED_SONG_LIBRARY.findIndex((t) => t.id === saved.trackId);
       return idx >= 0 ? idx : 0;
     } catch {
       return 0;
@@ -141,30 +141,41 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
 
   const playTrackAt = useCallback(
     (index: number, autoStart = true) => {
+      if (tracks.length === 0) return;
       const clamped = ((index % tracks.length) + tracks.length) % tracks.length;
+      const nextTrack = tracks[clamped];
       setActiveIndex(clamped);
       setAudioError(null);
-      if (autoStart) {
+      if (autoStart && nextTrack) {
         soundEngine.stopMeditation();
         onSelectMeditation('off');
-        window.setTimeout(() => {
-          const el = audioRef.current;
-          if (!el) return;
-          el.play()
-            .then(() => setIsPlaying(true))
+        const el = audioRef.current;
+        if (!el) return;
+        // Set src & play synchronously inside user gesture so Android Chrome & Desktop never block playback
+        el.src = nextTrack.url;
+        el.currentTime = 0;
+        el.volume = volume;
+        el.load();
+        const playPromise = el.play();
+        if (playPromise) {
+          playPromise
+            .then(() => {
+              setIsPlaying(true);
+              setAudioError(null);
+            })
             .catch(() => {
               setIsPlaying(false);
               setAudioError('Tap Play to start audio playback');
             });
-        }, 30);
+        }
       }
     },
-    [tracks.length, onSelectMeditation]
+    [tracks, volume, onSelectMeditation]
   );
 
   const togglePlayPause = () => {
     const el = audioRef.current;
-    if (!el) return;
+    if (!el || !activeTrack) return;
     setAudioError(null);
     if (isPlaying) {
       el.pause();
@@ -172,8 +183,16 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
     } else {
       soundEngine.stopMeditation();
       onSelectMeditation('off');
+      if (!el.src || el.error) {
+        el.src = activeTrack.url;
+        el.load();
+      }
+      el.volume = volume;
       el.play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          setIsPlaying(true);
+          setAudioError(null);
+        })
         .catch(() => setAudioError('Unable to start playback for this file'));
     }
   };
@@ -255,7 +274,7 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
     setRepeat((prev) => (prev === 'all' ? 'one' : prev === 'one' ? 'off' : 'all'));
   };
 
-  // Delete ONLY user-imported local tracks — preinstalled Google Drive songs cannot be deleted!
+  // Delete ONLY user-imported local tracks — preinstalled songs cannot be deleted!
   const handleDeleteLocalTrack = (e: React.MouseEvent, trackId: string) => {
     e.stopPropagation();
     const targetIdx = tracks.findIndex((t) => t.id === trackId);
@@ -291,7 +310,7 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
       <audio
         ref={audioRef}
         src={activeTrack?.url}
-        preload="none"
+        preload="metadata"
         onTimeUpdate={() => {
           if (audioRef.current) setCurrentTime(audioRef.current.currentTime);
         }}
@@ -337,7 +356,7 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
           data-interactive="true"
           onClick={(e) => e.stopPropagation()}
           role="dialog"
-          aria-label="YS Google Drive & Local Music Player"
+          aria-label="YS Audio Library Player"
         >
           <div className="adp-header">
             <div className="adp-brand">
@@ -350,14 +369,14 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
             </button>
           </div>
 
-          {/* Mode Tabs: Google Drive + Local Songs vs Nature Meditation */}
+          {/* Mode Tabs: Songs & Local vs Nature Meditation */}
           <div className="adp-tabs">
             <button
               type="button"
               className={`adp-tab ${activeTab === 'songs' ? 'is-active' : ''}`}
               onClick={() => setActiveTab('songs')}
             >
-              Drive &amp; Local Songs
+              Songs &amp; Local
             </button>
             <button
               type="button"
@@ -383,7 +402,7 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
                     <div className="adp-track-title">{activeTrack.title}</div>
                     <div className="adp-track-artist">{activeTrack.artist}</div>
                     <div className="adp-track-src">
-                      {activeTrack.source === 'drive' ? 'Google Drive' : 'Local File'} · {activeTrack.album}
+                      {activeTrack.source === 'preinstalled' ? 'Preinstalled' : 'Local File'} · {activeTrack.album}
                     </div>
                   </div>
                 </div>
@@ -450,7 +469,7 @@ export const AudioPlayerDrawer: React.FC<AudioPlayerDrawerProps> = React.memo(({
                 </button>
               </div>
 
-              {/* Sequential Song 1..N Tracklist (Local songs have Delete button; Preinstalled Drive songs are protected!) */}
+              {/* Sequential Song 1..N Tracklist (Local songs have Delete button; Preinstalled songs are protected!) */}
               <div className="adp-tracklist">
                 {tracks.map((t, idx) => (
                   <div
